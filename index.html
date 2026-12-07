@@ -282,13 +282,14 @@ function renderBlocked(text, wait) {
 }
 
 /* ---------- layout ---------- */
-const isCoach = () => ME && ME.p && ME.p.role === 'coach';
+const isCoach = () => !!(ME && ME.p && (ME.p.role === 'coach' || ME.p.role === 'admin'));   // personel (yönetici + antrenör)
+const isAdmin = () => !!(ME && ME.p && ME.p.role === 'admin');
 let pendingCount = 0;
 function shell(active, body) {
-  const nav = isCoach() ? '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlar</a><a href="#oyuncular" class="' + (active === 'pl' ? 'on' : '') + '">Oyuncular' +
-    (pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</a><a href="#gruplar" class="' + (active === 'grp' ? 'on' : '') + '">Gruplar</a><a href="#aktivite" class="' + (active === 'act' ? 'on' : '') + '">Aktivite</a></div>' : '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlarım</a></div>';
+  const nav = isCoach() ? '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlar</a>' + (isAdmin() ? '<a href="#oyuncular" class="' + (active === 'pl' ? 'on' : '') + '">Oyuncular' +
+    (pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</a>' : '') + '<a href="#gruplar" class="' + (active === 'grp' ? 'on' : '') + '">Gruplar</a><a href="#aktivite" class="' + (active === 'act' ? 'on' : '') + '">Aktivite</a></div>' : '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlarım</a></div>';
   app.innerHTML = '<div class="top"><div class="brand" data-act="home"><i></i>TVF MAÇ VİDEO</div>' + nav +
-    '<div class="who"><span class="nm"><b>' + esc(ME.p.full_name || ME.user.email) + '</b></span>' + (isCoach() ? '<span class="role">ANTRENÖR</span>' : '') +
+    '<div class="who"><span class="nm"><b>' + esc(ME.p.full_name || ME.user.email) + '</b></span>' + (isAdmin() ? '<span class="role">YÖNETİCİ</span>' : isCoach() ? '<span class="role">ANTRENÖR</span>' : '') +
     '<button class="btn sm ghost" data-act="mypw">Şifre</button><button class="btn sm ghost" data-act="logout">Çıkış</button></div></div><div class="wrap" id="main">' + body + '</div>';
 }
 function route() {
@@ -297,7 +298,7 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const m = /^mac\/([\w-]+)(?:\/(\w+))?/.exec(h);
   if (m) return viewMatch(m[1], m[2] || 'klip');
-  if (h === 'oyuncular' && isCoach()) return viewPlayers();
+  if (h === 'oyuncular' && isAdmin()) return viewPlayers();
   if (h === 'gruplar' && isCoach()) return viewGroups();
   const gp = /^grup\/([\w-]+)$/.exec(h);
   if (gp && isCoach()) return viewGroup(gp[1]);
@@ -309,7 +310,7 @@ window.addEventListener('hashchange', route);
 
 /* ---------- home ---------- */
 async function loadPending() {
-  if (!isCoach()) return;
+  if (!isAdmin()) return;
   const { data } = await sb.from('profiles').select('id').eq('approved', false);
   pendingCount = (data || []).length;
 }
@@ -329,7 +330,7 @@ async function viewHome() {
       const ms = msAll.filter(m => !HF || (HF === '-' ? !m.group_id : m.group_id === HF));
       const chips = GR.length ? '<div class="chips" style="margin-bottom:10px"><span class="chip' + (!HF ? ' on' : '') + '" data-hf="">Tümü<small>' + msAll.length + '</small></span>' +
         GR.map(g => '<span class="chip' + (HF === g.id ? ' on' : '') + '" data-hf="' + g.id + '">' + esc(g.name) + '<small>' + msAll.filter(m => m.group_id === g.id).length + '</small></span>').join('') +
-        '<span class="chip' + (HF === '-' ? ' on' : '') + '" data-hf="-">Grupsuz<small>' + msAll.filter(m => !m.group_id).length + '</small></span></div>' : '';
+        (isAdmin() ? '<span class="chip' + (HF === '-' ? ' on' : '') + '" data-hf="-">Grupsuz<small>' + msAll.filter(m => !m.group_id).length + '</small></span>' : '') + '</div>' : '';
       shell('home', newMatchCard() + '<div class="card"><h2>Maçlar<span>' + ms.length + ' maç</span></h2>' + chips + (ms.length ?
         '<div class="scroll"><table class="t"><tr><th>Tarih</th><th>Maç</th><th>Grup</th><th>Skor</th><th>Video</th><th>İzinli oyuncu</th><th></th></tr>' + ms.map(m =>
           '<tr><td>' + esc(fdate(m.match_date)) + '</td><td><a href="#mac/' + m.id + '/klip"><b>' + esc(m.title) + '</b></a></td><td>' + (m.group_id ? esc(gName(m.group_id)) : '<span class="mut">—</span>') + '</td><td>' + esc(m.score || '') + '</td>' +
@@ -360,9 +361,10 @@ function newMatchCard() {
     '<div class="row"><div><label class="f" for="nTeam">BİZİM TAKIM</label><select class="in" id="nTeam">' + [d.home.name, d.away.name].map(n => '<option' + (n === our ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>' +
     '<div><label class="f" for="nTitle">MAÇ ADI</label><input type="text" id="nTitle" value="' + esc(NEW.title) + '"></div></div>' +
     (GR_OK ? (() => { const lg = lsGet('mv_lastgroup', ''), sel = GR.some(g => g.id === lg) ? lg : '';
-      return '<div class="row"><div><label class="f" for="nGroup">GRUP (üyeleri maçı otomatik görür)</label><select class="in" id="nGroup"><option value="">— grup yok (oyuncuları tek tek seçerim) —</option>' +
+      if (!isAdmin() && !GR.length) return '<div class="err">Sana atanmış bir grup yok. Maç ekleyebilmek için yöneticinin seni bir gruba ataması gerekiyor.</div>';
+      return '<div class="row"><div><label class="f" for="nGroup">GRUP (üyeleri maçı otomatik görür)</label><select class="in" id="nGroup">' + (isAdmin() ? '<option value="">— grup yok (oyuncuları tek tek seçerim) —</option>' : '') +
         GR.map(g => '<option value="' + g.id + '"' + (g.id === sel ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('') + '</select>' +
-        (GR.length ? '' : '<div class="mut" style="margin-top:4px">Grup oluşturmak için üstteki <b>Gruplar</b> sekmesine gir.</div>') + '</div></div>'; })() : '') +
+        (GR.length || !isAdmin() ? '' : '<div class="mut" style="margin-top:4px">Grup oluşturmak için üstteki <b>Gruplar</b> sekmesine gir.</div>') + '</div></div>'; })() : '') +
     '<div class="row"><div><label class="f" for="nYt">YOUTUBE LİNKİ (sonra da eklenebilir)</label><input type="url" id="nYt" placeholder="https://youtu.be/..."></div>' +
     '<button class="btn ghost" data-act="cancelnew">Vazgeç</button><button class="btn red" data-act="savenew">Kaydet</button></div></div>';
   return h;
@@ -407,13 +409,22 @@ async function viewPlayers() {
   if (error) { $('main').innerHTML = '<div class="card">Hata: ' + esc(errTR(error)) + '</div>'; return; }
   const pend = ps.filter(p => !p.approved), ok = ps.filter(p => p.approved);
   pendingCount = pend.length;
+  await loadGroups();
+  const UG = {};
+  if (GR_OK && GR.length) {
+    const [{ data: gm }, { data: gc }] = await Promise.all([sb.from('group_members').select('group_id,user_id'), sb.from('group_coaches').select('group_id,user_id')]);
+    (gm || []).forEach(x => { (UG[x.user_id] = UG[x.user_id] || []).push(gName(x.group_id)); });
+    (gc || []).forEach(x => { (UG[x.user_id] = UG[x.user_id] || []).push(gName(x.group_id) + ' (antrenör)'); });
+  }
   shell('pl', '<div class="card"><h2>Onay bekleyenler<span>' + pend.length + '</span></h2>' + (pend.length ? '<div class="scroll"><table class="t"><tr><th>Ad soyad</th><th>E-posta</th><th>Kayıt</th><th></th></tr>' +
     pend.map(p => '<tr><td><b>' + esc(p.full_name) + '</b></td><td>' + esc(p.email) + '</td><td>' + esc(fdate((p.created_at || '').slice(0, 10))) + '</td>' +
       '<td style="text-align:right;white-space:nowrap"><button class="btn sm red" data-ap="' + p.id + '">Onayla</button> <button class="btn sm ghost" data-pw="' + p.id + '" data-pwn="' + esc(p.full_name || p.email) + '">Şifre ver</button> <button class="btn sm ghost" data-del="' + p.id + '">Reddet</button></td></tr>').join('') +
     '</table></div>' : '<div class="empty">Onay bekleyen yok. Oyuncular siteye girip "Kayıt ol" dediklerinde burada görünür.</div>') + '</div>' +
-    '<div class="card"><h2>Kullanıcılar<span>' + ok.length + '</span></h2><div class="scroll"><table class="t"><tr><th>Ad soyad</th><th>E-posta</th><th>Rol</th><th></th></tr>' +
-    ok.map(p => '<tr><td><b>' + esc(p.full_name) + '</b></td><td>' + esc(p.email) + '</td><td>' + (p.role === 'coach' ? '<span class="role">ANTRENÖR</span>' : 'Oyuncu') + '</td>' +
-      '<td style="text-align:right;white-space:nowrap">' + (p.id === ME.p.id ? '<span class="mut">sen</span>' :
+    '<div class="card"><h2>Kullanıcılar<span>' + ok.length + '</span></h2><div class="mut" style="margin-bottom:8px">Antrenör yaptığın kişi sadece <b>Gruplar</b> sayfasında atadığın grupları görür ve yönetir. Oyuncu onaylama, şifre verme ve grup açma sadece yöneticidedir.</div>' +
+    '<div class="scroll"><table class="t"><tr><th>Ad soyad</th><th>E-posta</th><th>Rol</th><th>Gruplar</th><th></th></tr>' +
+    ok.map(p => '<tr><td><b>' + esc(p.full_name) + '</b></td><td>' + esc(p.email) + '</td><td>' + (p.role === 'admin' ? '<span class="role">YÖNETİCİ</span>' : p.role === 'coach' ? '<span class="role" style="background:var(--navy)">ANTRENÖR</span>' : 'Oyuncu') + '</td>' +
+      '<td>' + esc((UG[p.id] || []).join(', ')) + '</td>' +
+      '<td style="text-align:right;white-space:nowrap">' + (p.id === ME.p.id ? '<span class="mut">sen</span>' : p.role === 'admin' ? '' :
         '<button class="btn sm ghost" data-role="' + p.id + '|' + (p.role === 'coach' ? 'player' : 'coach') + '">' + (p.role === 'coach' ? 'Oyuncu yap' : 'Antrenör yap') + '</button> ' +
         '<button class="btn sm ghost" data-pw="' + p.id + '" data-pwn="' + esc(p.full_name || p.email) + '">Şifre ver</button> ' +
         '<button class="btn sm ghost" data-unap="' + p.id + '">Onayı kaldır</button>') + '</td></tr>').join('') + '</table></div></div>');
@@ -442,11 +453,11 @@ async function viewGroups() {
   if (!GR_OK) { $('main').innerHTML = NOGRP; return; }
   const [{ data: gm }, { data: ms }] = await Promise.all([sb.from('group_members').select('group_id,user_id'), selectMatches()]);
   const mc = {}, mm = {}; (gm || []).forEach(x => { mc[x.group_id] = (mc[x.group_id] || 0) + 1; }); (ms || []).forEach(x => { if (x.group_id) mm[x.group_id] = (mm[x.group_id] || 0) + 1; });
-  $('main').innerHTML = '<div class="card"><h2>Yeni grup</h2><div class="row"><div><label class="f" for="gNew">GRUP ADI</label><input type="text" id="gNew" placeholder="ör. Milli Takım U19, TVF 1. Lig"></div>' +
-    '<button class="btn red" data-act="newgroup">Oluştur</button></div><div class="mut" style="margin-top:8px">Bir oyuncu birden fazla grupta olabilir (ör. hem okul takımı hem milli takım). Maç bir gruba bağlanınca o grubun bütün üyeleri maçı otomatik görür.</div></div>' +
-    '<div class="card"><h2>Gruplar<span>' + GR.length + '</span></h2>' + (GR.length ? '<div class="scroll"><table class="t"><tr><th>Grup</th><th>Üye</th><th>Maç</th><th></th></tr>' +
+  $('main').innerHTML = (isAdmin() ? '<div class="card"><h2>Yeni grup</h2><div class="row"><div><label class="f" for="gNew">GRUP ADI</label><input type="text" id="gNew" placeholder="ör. Milli Takım U19, TVF 1. Lig"></div>' +
+    '<button class="btn red" data-act="newgroup">Oluştur</button></div><div class="mut" style="margin-top:8px">Bir oyuncu birden fazla grupta olabilir (ör. hem okul takımı hem milli takım). Maç bir gruba bağlanınca o grubun bütün üyeleri maçı otomatik görür.</div></div>' : '') +
+    '<div class="card"><h2>' + (isAdmin() ? 'Gruplar' : 'Gruplarım') + '<span>' + GR.length + '</span></h2>' + (GR.length ? '<div class="scroll"><table class="t"><tr><th>Grup</th><th>Üye</th><th>Maç</th><th></th></tr>' +
       GR.map(g => '<tr class="click" data-go="#grup/' + g.id + '"><td><b>' + esc(g.name) + '</b></td><td>' + (mc[g.id] || 0) + '</td><td>' + (mm[g.id] || 0) + '</td><td style="text-align:right"><a class="btn sm" href="#grup/' + g.id + '">Üyeler</a></td></tr>').join('') + '</table></div>'
-      : '<div class="empty">Henüz grup yok.</div>') + '</div>';
+      : '<div class="empty">' + (isAdmin() ? 'Henüz grup yok.' : 'Sana atanmış grup yok. Yöneticinin seni bir gruba ataması gerekiyor.') + '</div>') + '</div>';
 }
 async function viewGroup(id) {
   shell('grp', '<div class="empty">Yükleniyor…</div>');
@@ -461,8 +472,18 @@ async function viewGroup(id) {
   let roster = {};
   if (gms.length) { try { const M = await getMatch(gms[0].id); roster = M.d.pl[M.side]; } catch (e) {} }
   const players = (ps || []).filter(p => p.role === 'player');
-  $('main').innerHTML = '<div class="card"><h2>' + esc(g.name) + '<span><a href="#gruplar">← gruplar</a></span></h2><div class="row"><div><label class="f" for="gName">GRUP ADI</label><input type="text" id="gName" value="' + esc(g.name) + '"></div>' +
-    '<button class="btn ghost" data-act="rengroup" data-gid="' + id + '">Adı kaydet</button><button class="btn ghost" data-act="delgroup" data-gid="' + id + '">Grubu sil</button></div>' +
+  let coachCard = '';
+  if (isAdmin()) {
+    const coaches = (ps || []).filter(p => p.role === 'coach');
+    const { data: gc } = await sb.from('group_coaches').select('user_id').eq('group_id', id);
+    const C = new Set((gc || []).map(x => x.user_id));
+    coachCard = '<div class="card"><h2>Antrenörler<span id="gcN">' + C.size + ' antrenör</span></h2>' + (coaches.length ?
+      '<div class="mut" style="margin-bottom:8px">İşaretlediğin antrenör bu grubun maçlarını ve üyelerini görür, maç ekleyip üyeleri yönetebilir. Başka grupları göremez.</div><div class="scroll"><table class="t acc"><tr><th style="width:40px">Yetki</th><th>Antrenör</th></tr>' +
+      coaches.map(c => '<tr><td><input type="checkbox" class="sw" data-gc="' + c.id + '"' + (C.has(c.id) ? ' checked' : '') + '></td><td><b>' + esc(c.full_name) + '</b><div class="mut">' + esc(c.email) + '</div></td></tr>').join('') + '</table></div>'
+      : '<div class="empty">Antrenör yok. <a href="#oyuncular">Oyuncular</a> sayfasında bir kullanıcıya "Antrenör yap" de, sonra burada işaretle.</div>') + '</div>';
+  }
+  $('main').innerHTML = '<div class="card"><h2>' + esc(g.name) + '<span><a href="#gruplar">← gruplar</a></span></h2>' + (isAdmin() ? '<div class="row"><div><label class="f" for="gName">GRUP ADI</label><input type="text" id="gName" value="' + esc(g.name) + '"></div>' +
+    '<button class="btn ghost" data-act="rengroup" data-gid="' + id + '">Adı kaydet</button><button class="btn ghost" data-act="delgroup" data-gid="' + id + '">Grubu sil</button></div>' : '') +
     '<div class="mut" style="margin-top:8px">Bu gruba bağlı maç: ' + gms.length + (gms.length ? ' (' + gms.slice(0, 4).map(m => esc(m.title)).join(', ') + (gms.length > 4 ? '…' : '') + ')' : '') + '. Maç eklerken ya da maçın "İzinler" sekmesinden grup seçilir.</div></div>' +
     '<div class="card"><h2>Üyeler<span id="gmN">' + Object.keys(G).length + ' oyuncu</span></h2>' + (players.length ?
       '<div class="mut" style="margin-bottom:8px">Kutuyu işaretleyince oyuncu gruba girer ve grubun bütün maçlarını görür. Forma, bu takımdaki numarasıdır (kendi kliplerinin otomatik seçilmesi için).</div>' +
@@ -470,7 +491,7 @@ async function viewGroup(id) {
       players.map(p => { const x = G[p.id], f = x ? (x.forma || '') : (guessForma(p.full_name, roster) || '');
         return '<tr><td><input type="checkbox" class="sw" data-gm="' + p.id + '"' + (x ? ' checked' : '') + '></td><td><b>' + esc(p.full_name) + '</b><div class="mut">' + esc(p.email) + '</div></td>' +
           '<td><input class="num" type="number" min="0" max="99" data-gf="' + p.id + '" value="' + f + '">' + (!x && f ? ' <span class="mut">tahmin</span>' : '') + '</td></tr>'; }).join('') + '</table></div>'
-      : '<div class="empty">Onaylı oyuncu yok.</div>') + '</div>';
+      : '<div class="empty">Onaylı oyuncu yok.</div>') + '</div>' + coachCard;
   $('main').dataset.gid = id;
 }
 async function setMember(gid, uid, on, forma) {
@@ -575,7 +596,7 @@ async function viewAccess(M) {
   const opts = (sel) => '<option value="0">— forma seç —</option>' + Object.keys(roster).map(Number).sort((a, b) => a - b).map(f => '<option value="' + f + '"' + (f === sel ? ' selected' : '') + '>#' + f + '  ' + esc(roster[f]) + '</option>').join('');
   tb.innerHTML = '<div class="card"><h2>Video</h2><div class="row"><div><label class="f" for="aYt">YOUTUBE LİNKİ</label><input type="url" id="aYt" value="' + (M.row.youtube_id ? 'https://youtu.be/' + esc(M.row.youtube_id) : '') + '" placeholder="https://youtu.be/..."></div>' +
     '<button class="btn" data-act="saveyt">Kaydet</button></div><div class="mut" style="margin-top:6px">Video kaydırması (± saniye) Klipler sekmesinde ayarlanır ve herkes için kaydedilir. Şu an: ' + (M.row.offset_sec || 0).toFixed(1) + ' s</div></div>' +
-    (GR_OK ? '<div class="card"><h2>Grup</h2><div class="row"><div><label class="f" for="aGroup">BU MAÇ HANGİ GRUBUN?</label><select class="in" id="aGroup"><option value="">— grup yok —</option>' +
+    (GR_OK ? '<div class="card"><h2>Grup</h2><div class="row"><div><label class="f" for="aGroup">BU MAÇ HANGİ GRUBUN?</label><select class="in" id="aGroup">' + (isAdmin() ? '<option value="">— grup yok —</option>' : '') +
       GR.map(g => '<option value="' + g.id + '"' + (g.id === gid ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('') + '</select></div></div>' +
       '<div class="mut" style="margin-top:6px">' + (gid ? 'Bu grubun ' + Object.keys(GMB).length + ' üyesi maçı otomatik görür. Gruba üye eklemek için <a href="#grup/' + gid + '">grup sayfasına</a> git.' : 'Grup seçersen o grubun bütün üyeleri maçı otomatik görür.') + '</div></div>' : '') +
     '<div class="card"><h2>Bu maçı kimler görebilir?<span id="accN">' + new Set(Object.keys(A).concat(Object.keys(GMB))).size + ' oyuncu</span></h2>' +
@@ -978,6 +999,14 @@ document.addEventListener('change', async e => {
     const uid = t.getAttribute('data-gm'), fo = parseInt(document.querySelector('[data-gf="' + uid + '"]').value, 10) || 0;
     if (await setMember(gidm, uid, t.checked, fo)) toast(t.checked ? 'Gruba eklendi' : 'Gruptan çıkarıldı'); else t.checked = !t.checked;
     if ($('gmN')) $('gmN').textContent = document.querySelectorAll('[data-gm]:checked').length + ' oyuncu';
+    return;
+  }
+  if (t.hasAttribute('data-gc') && gidm) {
+    const uid = t.getAttribute('data-gc');
+    const { error } = t.checked ? await sb.from('group_coaches').upsert({ group_id: gidm, user_id: uid }) : await sb.from('group_coaches').delete().eq('group_id', gidm).eq('user_id', uid);
+    if (error) { toast('Kaydedilemedi: ' + errTR(error)); t.checked = !t.checked; return; }
+    toast(t.checked ? 'Antrenör bu gruba atandı' : 'Antrenörün bu gruptaki yetkisi kaldırıldı');
+    if ($('gcN')) $('gcN').textContent = document.querySelectorAll('[data-gc]:checked').length + ' antrenör';
     return;
   }
   if (t.hasAttribute('data-gf') && gidm) {
