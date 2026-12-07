@@ -130,6 +130,10 @@ table.r td.bl{border-left:2px solid var(--line)}
 .acc td{padding:6px 8px}
 .acc select{font-size:14px;padding:6px;border:1px solid var(--line);border-radius:3px;max-width:260px}
 .sw{width:20px;height:20px;accent-color:var(--red);cursor:pointer}
+#dlg{position:fixed;inset:0;background:rgba(28,34,48,.6);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
+.dlg{background:#fff;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.lnk{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:13px;padding:0;margin-top:12px}
+.fg{display:none;margin-top:10px;background:var(--gbg);border-left:4px solid var(--red);padding:10px 12px;font-size:13.5px;line-height:1.5}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-left:5px solid var(--red);font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.3);display:none;z-index:30;max-width:90%}
 #toast.on{display:block}
 @media (max-width:900px){
@@ -210,6 +214,7 @@ function errTR(e) {
   if (/rate limit/i.test(m)) return 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.';
   if (/Email not confirmed/i.test(m)) return 'E-posta onaylanmamış. (Supabase\'de "Confirm email" kapatılmalı.)';
   if (/invalid.*email|email.*invalid/i.test(m)) return 'E-posta adresi geçersiz.';
+  if (/should be different/i.test(m)) return 'Yeni şifre eskisiyle aynı olamaz.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.';
   return m;
 }
@@ -237,6 +242,7 @@ function renderLogin(mode) {
     '<label class="f" for="lPass">ŞİFRE' + (mode === 'up' ? ' (en az 6 karakter)' : '') + '</label><input type="password" id="lPass" autocomplete="' + (mode === 'up' ? 'new-password' : 'current-password') + '" required minlength="6">' +
     '<div style="margin-top:16px"><button class="btn red" style="width:100%;padding:11px" type="submit">' + (mode === 'up' ? 'Kayıt ol' : 'Giriş yap') + '</button></div>' +
     '<div class="err" id="lErr"></div></form>' +
+    (mode === 'in' ? '<button type="button" class="lnk" data-act="forgot">Şifremi unuttum</button><div class="fg" id="fg">Antrenörüne haber ver, sana yeni bir geçici şifre versin. O şifreyle girdikten sonra sağ üstteki <b>Şifre</b> düğmesinden kendi şifreni belirleyebilirsin.</div>' : '') +
     (mode === 'up' ? '<div class="mut" style="margin-top:8px">Kayıttan sonra antrenörün hesabını onaylaması gerekir.</div>' : '') + '</div></div>';
   $('lf').onsubmit = async ev => {
     ev.preventDefault();
@@ -269,7 +275,7 @@ function shell(active, body) {
     (pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</a></div>' : '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlarım</a></div>';
   app.innerHTML = '<div class="top"><div class="brand" data-act="home"><i></i>TVF MAÇ VİDEO</div>' + nav +
     '<div class="who"><span class="nm"><b>' + esc(ME.p.full_name || ME.user.email) + '</b></span>' + (isCoach() ? '<span class="role">ANTRENÖR</span>' : '') +
-    '<button class="btn sm ghost" data-act="logout">Çıkış</button></div></div><div class="wrap" id="main">' + body + '</div>';
+    '<button class="btn sm ghost" data-act="mypw">Şifre</button><button class="btn sm ghost" data-act="logout">Çıkış</button></div></div><div class="wrap" id="main">' + body + '</div>';
 }
 function route() {
   if (!ME || !ME.p || !ME.p.approved) return;
@@ -363,12 +369,13 @@ async function viewPlayers() {
   pendingCount = pend.length;
   shell('pl', '<div class="card"><h2>Onay bekleyenler<span>' + pend.length + '</span></h2>' + (pend.length ? '<div class="scroll"><table class="t"><tr><th>Ad soyad</th><th>E-posta</th><th>Kayıt</th><th></th></tr>' +
     pend.map(p => '<tr><td><b>' + esc(p.full_name) + '</b></td><td>' + esc(p.email) + '</td><td>' + esc(fdate((p.created_at || '').slice(0, 10))) + '</td>' +
-      '<td style="text-align:right;white-space:nowrap"><button class="btn sm red" data-ap="' + p.id + '">Onayla</button> <button class="btn sm ghost" data-del="' + p.id + '">Reddet</button></td></tr>').join('') +
+      '<td style="text-align:right;white-space:nowrap"><button class="btn sm red" data-ap="' + p.id + '">Onayla</button> <button class="btn sm ghost" data-pw="' + p.id + '" data-pwn="' + esc(p.full_name || p.email) + '">Şifre ver</button> <button class="btn sm ghost" data-del="' + p.id + '">Reddet</button></td></tr>').join('') +
     '</table></div>' : '<div class="empty">Onay bekleyen yok. Oyuncular siteye girip "Kayıt ol" dediklerinde burada görünür.</div>') + '</div>' +
     '<div class="card"><h2>Kullanıcılar<span>' + ok.length + '</span></h2><div class="scroll"><table class="t"><tr><th>Ad soyad</th><th>E-posta</th><th>Rol</th><th></th></tr>' +
     ok.map(p => '<tr><td><b>' + esc(p.full_name) + '</b></td><td>' + esc(p.email) + '</td><td>' + (p.role === 'coach' ? '<span class="role">ANTRENÖR</span>' : 'Oyuncu') + '</td>' +
       '<td style="text-align:right;white-space:nowrap">' + (p.id === ME.p.id ? '<span class="mut">sen</span>' :
         '<button class="btn sm ghost" data-role="' + p.id + '|' + (p.role === 'coach' ? 'player' : 'coach') + '">' + (p.role === 'coach' ? 'Oyuncu yap' : 'Antrenör yap') + '</button> ' +
+        '<button class="btn sm ghost" data-pw="' + p.id + '" data-pwn="' + esc(p.full_name || p.email) + '">Şifre ver</button> ' +
         '<button class="btn sm ghost" data-unap="' + p.id + '">Onayı kaldır</button>') + '</td></tr>').join('') + '</table></div></div>');
 }
 async function updProfile(id, patch, msg) {
@@ -589,15 +596,60 @@ function shiftOff(v) {
   showOff(); if (CV.cur >= 0) playClip(CV.cur);
 }
 
+/* ---------- dialog + şifre ---------- */
+let DLG_OK = null;
+function closeDlg() { const d = $('dlg'); if (d) d.remove(); DLG_OK = null; }
+function dialog(title, body, onOk, okLabel) {
+  closeDlg();
+  const d = document.createElement('div'); d.id = 'dlg';
+  d.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"><h2>' + title + '</h2>' + body + '<div class="err" id="dErr"></div>' +
+    '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn ghost" data-dlg="x">Vazgeç</button><button class="btn red" data-dlg="ok">' + (okLabel || 'Kaydet') + '</button></div></div>';
+  document.body.appendChild(d); DLG_OK = onOk;
+  const f = d.querySelector('input'); if (f) { f.focus(); if (f.type === 'text') f.select(); }
+}
+const dErr = t => { $('dErr').textContent = t; return false; };
+function myPasswordDialog() {
+  dialog('Şifremi değiştir', '<label class="f" for="pw1">YENİ ŞİFRE (en az 6 karakter)</label><input type="password" id="pw1" autocomplete="new-password">' +
+    '<label class="f" for="pw2">YENİ ŞİFRE (TEKRAR)</label><input type="password" id="pw2" autocomplete="new-password">', async () => {
+    const a = $('pw1').value, b = $('pw2').value;
+    if (a.length < 6) return dErr('Şifre en az 6 karakter olmalı.');
+    if (a !== b) return dErr('İki şifre aynı değil.');
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) return dErr(errTR(error));
+    toast('Şifren değiştirildi'); return true;
+  });
+}
+function coachPasswordDialog(id, name) {
+  const sug = 'tvf' + Math.floor(1000 + Math.random() * 9000);
+  dialog(esc(name) + ' için yeni şifre', '<label class="f" for="npw">YENİ ŞİFRE</label><input type="text" id="npw" value="' + sug + '" autocomplete="off">' +
+    '<div class="mut" style="margin-top:8px">Kaydettikten sonra bu şifreyi oyuncuya söyle. Oyuncu girişten sonra sağ üstteki <b>Şifre</b> düğmesiyle kendi şifresini belirleyebilir.</div>', async () => {
+    const pw = $('npw').value.trim();
+    if (pw.length < 6) return dErr('Şifre en az 6 karakter olmalı.');
+    const { error } = await sb.rpc('coach_set_password', { target: id, new_password: pw });
+    if (error) return dErr(/function|schema cache/i.test(error.message || '') ? 'Önce sifre.sql dosyası Supabase\'de çalıştırılmalı.' : errTR(error));
+    toast(name + ' için yeni şifre kaydedildi: ' + pw); return true;
+  }, 'Şifreyi kaydet');
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click', async e => {
   const t = e.target;
+  if (t.id === 'dlg') { closeDlg(); return; }
+  const dl_ = t.closest('[data-dlg]');
+  if (dl_) {
+    if (dl_.getAttribute('data-dlg') === 'x') { closeDlg(); return; }
+    if (DLG_OK) { dl_.disabled = true; const ok = await DLG_OK(); if (ok) closeDlg(); else dl_.disabled = false; }
+    return;
+  }
+  const pwb = t.closest('[data-pw]'); if (pwb) { coachPasswordDialog(pwb.getAttribute('data-pw'), pwb.getAttribute('data-pwn')); return; }
   const lm = t.closest('[data-lm]'); if (lm) { renderLogin(lm.getAttribute('data-lm')); return; }
   const a = t.closest('[data-act]');
   if (a) {
     const act = a.getAttribute('data-act');
     if (act === 'logout') { stopClip(); history.replaceState(null, '', location.pathname); for (const k in MC) delete MC[k]; await sb.auth.signOut(); return; }
     if (act === 'reload') { location.reload(); return; }
+    if (act === 'forgot') { const f = $('fg'); if (f) f.style.display = f.style.display === 'block' ? 'none' : 'block'; return; }
+    if (act === 'mypw') { myPasswordDialog(); return; }
     if (act === 'home') { location.hash = '#'; route(); return; }
     if (act === 'pickdvw') { $('fDvw').click(); return; }
     if (act === 'cancelnew') { NEW = null; $('main').firstElementChild.outerHTML = newMatchCard(); return; }
@@ -675,6 +727,7 @@ document.addEventListener('change', async e => {
   else if (t.id === 'auto') { PREF.auto = t.checked; lsSet('mv_pref', PREF); }
 });
 document.addEventListener('keydown', e => {
+  if ($('dlg')) { if (e.key === 'Escape') closeDlg(); else if (e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('[data-dlg=ok]'); if (b && !b.disabled) b.click(); } return; }
   if (!CV || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
   if (e.key === ' ') { e.preventDefault(); document.querySelector('[data-c=toggle]').click(); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); playClip(CV.cur + 1); }
