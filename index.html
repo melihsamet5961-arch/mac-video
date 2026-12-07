@@ -130,6 +130,19 @@ table.r td.bl{border-left:2px solid var(--line)}
 .acc td{padding:6px 8px}
 .acc select{font-size:14px;padding:6px;border:1px solid var(--line);border-radius:3px;max-width:260px}
 .sw{width:20px;height:20px;accent-color:var(--red);cursor:pointer}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:4px}
+.kp div{background:var(--gbg);padding:8px 10px;text-align:center}
+.kp b{display:block;font-size:24px;color:var(--navy)}
+.kp span{font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.03em}
+.day{font-weight:700;color:var(--navy);background:var(--gbg);padding:5px 8px;margin-top:10px;font-size:13px}
+.ev2{display:grid;grid-template-columns:52px 160px 1fr;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line);font-size:13.5px}
+.ev2 .tm2{color:var(--mut)}
+.ev2 .mm{color:var(--navy);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars{display:grid;grid-template-columns:90px 1fr 70px;gap:4px 10px;align-items:center;font-size:13px}
+.bars i{display:block;height:12px;background:var(--red);border-radius:0 2px 2px 0}
+.own{background:#E8F5EC;color:#15803D;font-size:11px;font-weight:700;padding:0 5px;border-radius:3px;margin-left:4px}
+tr.click{cursor:pointer}
+@media (max-width:700px){.ev2{grid-template-columns:44px 1fr}.ev2 .mm{grid-column:2}.ev2 .ds{grid-column:2}}
 #dlg{position:fixed;inset:0;background:rgba(28,34,48,.6);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
 .dlg{background:#fff;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .lnk{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:13px;padding:0;margin-top:12px}
@@ -229,6 +242,7 @@ async function boot(session) {
     ME = { user: session.user, p };
     if (!p) { renderBlocked('Hesabın kaldırılmış. Antrenörle görüş.'); return; }
     if (!p.approved) { renderBlocked('Hesabın oluşturuldu. Antrenör onayladığında maçları görebileceksin.', true); return; }
+    startTracking();
     route();
   } catch (e) { app.innerHTML = '<div class="wrap"><div class="card"><b>Hata:</b> ' + esc(errTR(e)) + '</div></div>'; }
   finally { booting = false; if (queued) { const q = queued; queued = null; boot(q.session); } }
@@ -272,7 +286,7 @@ const isCoach = () => ME && ME.p && ME.p.role === 'coach';
 let pendingCount = 0;
 function shell(active, body) {
   const nav = isCoach() ? '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlar</a><a href="#oyuncular" class="' + (active === 'pl' ? 'on' : '') + '">Oyuncular' +
-    (pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</a></div>' : '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlarım</a></div>';
+    (pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</a><a href="#aktivite" class="' + (active === 'act' ? 'on' : '') + '">Aktivite</a></div>' : '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlarım</a></div>';
   app.innerHTML = '<div class="top"><div class="brand" data-act="home"><i></i>TVF MAÇ VİDEO</div>' + nav +
     '<div class="who"><span class="nm"><b>' + esc(ME.p.full_name || ME.user.email) + '</b></span>' + (isCoach() ? '<span class="role">ANTRENÖR</span>' : '') +
     '<button class="btn sm ghost" data-act="mypw">Şifre</button><button class="btn sm ghost" data-act="logout">Çıkış</button></div></div><div class="wrap" id="main">' + body + '</div>';
@@ -284,6 +298,8 @@ function route() {
   const m = /^mac\/([\w-]+)(?:\/(\w+))?/.exec(h);
   if (m) return viewMatch(m[1], m[2] || 'klip');
   if (h === 'oyuncular' && isCoach()) return viewPlayers();
+  const ak = /^aktivite(?:\/([\w-]+))?$/.exec(h);
+  if (ak && isCoach()) return ak[1] ? viewActivityUser(ak[1]) : viewActivity();
   return viewHome();
 }
 window.addEventListener('hashchange', route);
@@ -404,6 +420,7 @@ async function viewMatch(id, tab) {
   $('main').innerHTML = '<div class="mh"><div><div class="t">' + esc(d.home.name) + '<em>' + d.home.sets + '–' + d.away.sets + '</em>' + esc(d.away.name) + '</div>' +
     '<div class="s">' + esc(fdate(r.match_date)) + '  •  ' + esc(r.title) + '</div></div><div class="sets">' + d.sets.map((s, i) => '<span>' + (i + 1) + '. set ' + esc(s.replace('-', '–')) + '</span>').join('') + '</div></div>' +
     '<div class="mt">' + tabs.map(t => '<a href="#mac/' + id + '/' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div><div id="tb"></div>';
+  logAct(tab === 'rapor' ? 'report' : 'match', { match_id: id });
   if (tab === 'rapor') $('tb').innerHTML = reportHTML(M);
   else if (tab === 'izin') viewAccess(M);
   else clipView(M);
@@ -574,6 +591,7 @@ function playClip(i) {
   CV.cur = Math.max(0, Math.min(CV.list.length - 1, i));
   const a = CV.list[CV.cur];
   ytP.seekTo(Math.max(0, a.vt + offTotal() - PREF.pre), true); ytP.playVideo(); CV.playing = true;
+  logClip(a);
   hl(); renderNow();
 }
 function syncBtn() { const b = $('bPlay'); if (b) b.textContent = ytReady && ytP.getPlayerState() === 1 ? '❚❚ Duraklat' : '▶ Oynat'; }
@@ -594,6 +612,124 @@ function shiftOff(v) {
     offTimer = setTimeout(async () => { const { error } = await sb.from('matches').update({ offset_sec: r.offset_sec }).eq('id', r.id); toast(error ? 'Kaydırma kaydedilemedi' : 'Kaydırma herkes için kaydedildi: ' + r.offset_sec.toFixed(1) + ' s'); }, 900);
   } else { LOFF[r.id] = Math.round(((LOFF[r.id] || 0) + v) * 10) / 10; lsSet('mv_loff', LOFF); }
   showOff(); if (CV.cur >= 0) playClip(CV.cur);
+}
+
+/* ---------- aktivite: kayıt (sadece oyuncular) ---------- */
+let SID = null, visSec = 0, lastTick = Date.now(), lastInput = Date.now(), lastClipKey = '', lastClipAt = 0;
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+const tracking = () => !!(SID && ME && ME.p && ME.p.approved && !isCoach());
+function logAct(kind, o) {
+  if (!tracking()) return;
+  sb.from('activity').insert(Object.assign({ kind, user_id: ME.p.id }, o || {})).then(() => {}, () => {});
+}
+function logClip(a) {
+  if (!tracking() || !CV) return;
+  const key = CV.M.row.id + '|' + a.vt + '|' + a.f + '|' + a.k;
+  if (key === lastClipKey && Date.now() - lastClipAt < 8000) return;
+  lastClipKey = key; lastClipAt = Date.now();
+  const d = detail(a);
+  logAct('clip', { match_id: CV.M.row.id, own: CV.f.team === CV.M.side && !!CV.M.forma && a.f === CV.M.forma,
+    detail: '#' + a.f + ' ' + pname(a.f) + ' • ' + SK[a.k] + ' ' + EVL[a.e] + (d ? ' • ' + d : '') + ' • ' + a.set + '. set ' + score(a) });
+}
+function flushBeat() {
+  if (!tracking() || visSec < 1) return;
+  const add = Math.min(40, Math.round(visSec)); visSec = 0;
+  sb.rpc('heartbeat', { sid: SID, add_sec: add }).then(() => {}, () => {});
+}
+function counting() {
+  if (document.visibilityState !== 'visible') return false;
+  const playing = ytReady && ytP && ytP.getPlayerState && ytP.getPlayerState() === 1;
+  return playing || Date.now() - lastInput < 10 * 60 * 1000;        // 10 dk hareketsizse sayma
+}
+function startTracking() {
+  if (isCoach() || SID) return;
+  SID = newId(); visSec = 0; lastTick = Date.now(); lastInput = Date.now();
+  logAct('login');
+}
+function stopTracking() { if (SID) { const n = Date.now(); if (counting()) visSec += (n - lastTick) / 1000; flushBeat(); } SID = null; }
+setInterval(() => { const n = Date.now(); if (SID && counting()) visSec += (n - lastTick) / 1000; lastTick = n; if (visSec >= 30) flushBeat(); }, 5000);
+document.addEventListener('visibilitychange', () => {
+  const n = Date.now();
+  if (document.visibilityState === 'hidden') { if (SID && Date.now() - lastInput < 10 * 60 * 1000) visSec += (n - lastTick) / 1000; flushBeat(); }
+  lastTick = n; lastInput = n;
+});
+['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+
+/* ---------- aktivite: antrenör görünümü ---------- */
+function fmtDur(sec) {
+  sec = Math.round(sec || 0);
+  if (sec < 60) return sec ? sec + ' sn' : '–';
+  if (sec < 3600) return Math.round(sec / 60) + ' dk';
+  return Math.floor(sec / 3600) + ' sa ' + Math.round(sec % 3600 / 60) + ' dk';
+}
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+function fmtWhen(iso) {
+  if (!iso) return '<span class="mut">hiç girmedi</span>';
+  const d = new Date(iso), now = new Date(), t = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  const diff = Math.round((new Date(dayKey(now) + 'T12:00:00') - new Date(dayKey(d) + 'T12:00:00')) / 864e5);
+  if (diff === 0) return 'bugün ' + t;
+  if (diff === 1) return 'dün ' + t;
+  if (diff < 7) return diff + ' gün önce';
+  return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+}
+function dayTitle(k) { const d = new Date(k + 'T12:00:00'); return GUN[d.getDay()] + '  ' + pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear(); }
+const needSql = err => /function|schema cache|relation|does not exist/i.test((err && err.message) || '');
+async function viewActivity() {
+  shell('act', '<div class="empty">Yükleniyor…</div>');
+  const [{ data: sm, error }, { data: ps }] = await Promise.all([sb.rpc('activity_summary'), sb.from('profiles').select('id,full_name,email,role,approved').eq('approved', true)]);
+  if (error) { $('main').innerHTML = '<div class="card">' + (needSql(error) ? 'Önce aktivite.sql dosyası Supabase\'de çalıştırılmalı.' : 'Hata: ' + esc(errTR(error))) + '</div>'; return; }
+  const P_ = {}; (ps || []).forEach(p => { P_[p.id] = p; });
+  const rows = (sm || []).map(r => Object.assign({}, r, { p: P_[r.user_id] || {} }))
+    .sort((a, b) => (b.last_seen || '').localeCompare(a.last_seen || '') || (a.p.full_name || '').localeCompare(b.p.full_name || ''));
+  const tot = k => rows.reduce((a, r) => a + Number(r[k] || 0), 0);
+  shell('act', '<div class="card"><h2>Oyuncu aktivitesi<span>' + rows.length + ' oyuncu</span></h2>' +
+    '<div class="kp"><div><b>' + rows.filter(r => r.last_seen && Date.now() - new Date(r.last_seen) < 7 * 864e5).length + '</b><span>SON 7 GÜNDE GİREN</span></div>' +
+    '<div><b>' + fmtDur(tot('week_seconds')) + '</b><span>SON 7 GÜN TOPLAM SÜRE</span></div><div><b>' + tot('week_clips') + '</b><span>SON 7 GÜN İZLENEN KLİP</span></div></div></div>' +
+    '<div class="card">' + (rows.length ? '<div class="scroll"><table class="t"><tr><th>Oyuncu</th><th>Son görülme</th><th>Son 7 gün</th><th>Toplam süre</th><th>Klip (7 gün)</th><th>Klip (toplam)</th><th>Kendi klibi</th><th>Açtığı maç</th><th>Rapor</th></tr>' +
+      rows.map(r => '<tr class="click" data-go="#aktivite/' + r.user_id + '"><td><b>' + esc(r.p.full_name || r.p.email || '') + '</b></td><td>' + fmtWhen(r.last_seen) + '</td><td><b>' + fmtDur(r.week_seconds) + '</b></td><td>' + fmtDur(r.total_seconds) + '</td>' +
+        '<td>' + r.week_clips + '</td><td>' + r.clips + '</td><td>' + r.own_clips + '</td><td>' + r.matches + '</td><td>' + r.reports + '</td></tr>').join('') + '</table></div>' +
+      '<div class="mut" style="margin-top:8px">Satıra tıklayınca oyuncunun gün gün süresi, hangi maçları açtığı ve izlediği klipler görünür. Süre sadece sayfa ekranda açıkken sayılır; 10 dakika hareketsiz kalınırsa (video oynamıyorsa) sayılmaz.</div>'
+      : '<div class="empty">Henüz onaylı oyuncu yok.</div>') + '</div>');
+}
+async function viewActivityUser(uid) {
+  shell('act', '<div class="empty">Yükleniyor…</div>');
+  const since = new Date(Date.now() - 28 * 864e5).toISOString();
+  const [{ data: p }, { data: acts, error }, { data: ss }, { data: ms }, { data: sm }] = await Promise.all([
+    sb.from('profiles').select('id,full_name,email').eq('id', uid).maybeSingle(),
+    sb.from('activity').select('kind,match_id,detail,own,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(1000),
+    sb.from('sessions').select('last_seen,seconds').eq('user_id', uid).gte('last_seen', since),
+    sb.from('matches').select('id,title,match_date'),
+    sb.rpc('activity_summary')]);
+  if (error || !p) { $('main').innerHTML = '<div class="card">' + esc(error ? (needSql(error) ? 'Önce aktivite.sql dosyası Supabase\'de çalıştırılmalı.' : errTR(error)) : 'Oyuncu bulunamadı') + ' <a href="#aktivite">geri</a></div>'; return; }
+  const M_ = {}; (ms || []).forEach(m => { M_[m.id] = m; });
+  const S_ = (sm || []).find(r => r.user_id === uid) || {};
+  const byDay = {}; (ss || []).forEach(s => { const k = dayKey(new Date(s.last_seen)); byDay[k] = (byDay[k] || 0) + s.seconds; });
+  const days = []; for (let i = 13; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 864e5)));
+  const mx = Math.max(60, ...days.map(k => byDay[k] || 0));
+  const per = {};
+  (acts || []).forEach(a => { if (!a.match_id) return; const r = per[a.match_id] = per[a.match_id] || { open: 0, clip: 0, own: 0, rep: 0, last: a.created_at };
+    if (a.kind === 'match') r.open++; else if (a.kind === 'clip') { r.clip++; if (a.own) r.own++; } else if (a.kind === 'report') r.rep++; });
+  const mt = id => M_[id] ? M_[id].title + ' (' + fdate(M_[id].match_date) + ')' : 'silinmiş maç';
+  const KN = { login: 'Siteye girdi', match: 'Maçı açtı', report: 'Maç raporuna baktı', clip: 'Klip' };
+  let tl = '', lastDay = '';
+  (acts || []).slice(0, 200).forEach(a => {
+    const d = new Date(a.created_at), k = dayKey(d);
+    if (k !== lastDay) { tl += '<div class="day">' + dayTitle(k) + '</div>'; lastDay = k; }
+    tl += '<div class="ev2"><span class="tm2">' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</span><span class="mm">' + (a.match_id ? esc(M_[a.match_id] ? M_[a.match_id].title : 'silinmiş maç') : '') + '</span>' +
+      '<span class="ds">' + KN[a.kind] + (a.detail ? ': ' + esc(a.detail) : '') + (a.own ? '<span class="own">kendi</span>' : '') + '</span></div>';
+  });
+  $('main').innerHTML = '<div class="card"><h2>' + esc(p.full_name || p.email) + '<span><a href="#aktivite">← tüm oyuncular</a></span></h2>' +
+    '<div class="kp"><div><b>' + fmtWhen(S_.last_seen) + '</b><span>SON GÖRÜLME</span></div><div><b>' + fmtDur(S_.week_seconds) + '</b><span>SON 7 GÜN SÜRE</span></div><div><b>' + fmtDur(S_.total_seconds) + '</b><span>TOPLAM SÜRE</span></div>' +
+    '<div><b>' + (S_.clips || 0) + '</b><span>İZLEDİĞİ KLİP</span></div><div><b>' + (S_.own_clips || 0) + '</b><span>KENDİ KLİBİ</span></div><div><b>' + (S_.reports || 0) + '</b><span>RAPOR</span></div></div></div>' +
+    '<div class="card"><h2>Gün gün süre<span>son 14 gün</span></h2><div class="bars">' + days.map(k => { const v = byDay[k] || 0;
+      return '<span>' + ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date(k + 'T12:00:00').getDay()] + ' ' + k.slice(8) + '.' + k.slice(5, 7) + '</span><span>' + (v ? '<i style="width:' + Math.max(2, v / mx * 100).toFixed(1) + '%"></i>' : '') + '</span><span class="mut">' + (v ? fmtDur(v) : '') + '</span>'; }).join('') + '</div></div>' +
+    '<div class="card"><h2>Maçlar</h2>' + (Object.keys(per).length ? '<div class="scroll"><table class="t"><tr><th>Maç</th><th>Açılış</th><th>İzlediği klip</th><th>Kendi klibi</th><th>Rapor</th><th>Son bakış</th></tr>' +
+      Object.keys(per).sort((a, b) => per[b].last.localeCompare(per[a].last)).map(id => { const r = per[id];
+        return '<tr><td><b>' + esc(mt(id)) + '</b></td><td>' + r.open + '</td><td>' + r.clip + '</td><td>' + r.own + '</td><td>' + r.rep + '</td><td>' + fmtWhen(r.last) + '</td></tr>'; }).join('') + '</table></div>'
+      : '<div class="empty">Henüz maç açmamış.</div>') + '</div>' +
+    '<div class="card"><h2>Son hareketler<span>en yeni 200 kayıt</span></h2>' + (tl || '<div class="empty">Kayıt yok.</div>') + '</div>';
 }
 
 /* ---------- dialog + şifre ---------- */
@@ -646,7 +782,7 @@ document.addEventListener('click', async e => {
   const a = t.closest('[data-act]');
   if (a) {
     const act = a.getAttribute('data-act');
-    if (act === 'logout') { stopClip(); history.replaceState(null, '', location.pathname); for (const k in MC) delete MC[k]; await sb.auth.signOut(); return; }
+    if (act === 'logout') { stopTracking(); stopClip(); history.replaceState(null, '', location.pathname); for (const k in MC) delete MC[k]; await sb.auth.signOut(); return; }
     if (act === 'reload') { location.reload(); return; }
     if (act === 'forgot') { const f = $('fg'); if (f) f.style.display = f.style.display === 'block' ? 'none' : 'block'; return; }
     if (act === 'mypw') { myPasswordDialog(); return; }
