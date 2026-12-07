@@ -4,382 +4,695 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Maç Video Klip</title>
+<title>TVF Maç Video</title>
 <style>
-:root{--navy:#1C2230;--red:#C8102E;--pink:#F7CDD4;--gbg:#F2F4F7;--txt:#374151;--mut:#6B7280;--lt:#C9CED6;--dk:#374151;--line:#E4E7EC;--sel:#FBE7EA}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:#E6E9EE;color:var(--txt);font-family:Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
+:root{--navy:#1C2230;--red:#C8102E;--pink:#F7CDD4;--gbg:#F2F4F7;--txt:#374151;--mut:#6B7280;--lt:#C9CED6;--dk:#374151;--line:#E4E7EC;--sel:#FBE7EA;--ok:#15803D}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#E6E9EE;color:var(--txt);font:15px/1.45 Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif}
 button,input,select{font-family:inherit}
-.tb{background:var(--navy);color:#fff;padding:9px 16px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:3}
-.brand{font-weight:700;letter-spacing:.05em;font-size:14px;margin-right:6px;white-space:nowrap}
+a{color:inherit}
+.top{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.brand{font-weight:700;letter-spacing:.05em;white-space:nowrap;cursor:pointer}
 .brand i{display:inline-block;width:10px;height:10px;background:var(--red);margin-right:8px}
-.btn{font-size:13px;border:1px solid #4A5163;background:#2A3142;color:#fff;padding:7px 12px;border-radius:3px;cursor:pointer;white-space:nowrap}
-.btn:hover{background:#363E52}
+.nav{display:flex;gap:4px}
+.nav a{color:var(--lt);text-decoration:none;padding:6px 10px;border-radius:3px;font-weight:700;font-size:14px}
+.nav a.on,.nav a:hover{background:#2A3142;color:#fff}
+.nav .badge{background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:5px}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--lt)}
+.who b{color:#fff}
+.role{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:16px}
+.card{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:16px 18px;margin-bottom:14px}
+h1{font-size:22px;color:var(--navy);margin:0 0 4px}
+h2{font-size:16px;color:var(--navy);margin:0 0 10px;padding-bottom:5px;border-bottom:2.5px solid var(--red);display:flex;align-items:baseline;gap:10px}
+h2 span{font-weight:400;color:var(--mut);font-size:13px}
+.mut{color:var(--mut);font-size:13px}
+.btn{font-size:14px;border:1px solid var(--navy);background:var(--navy);color:#fff;padding:8px 14px;border-radius:3px;cursor:pointer;white-space:nowrap;font-weight:700}
+.btn:hover{background:#2A3142}
 .btn.red{background:var(--red);border-color:var(--red)}
 .btn.red:hover{background:#A50D26}
-.yt{display:flex;gap:0}
-.yt input{width:290px;font-size:13px;padding:6px 8px;border:1px solid #4A5163;border-right:0;border-radius:3px 0 0 3px}
-.yt .btn{border-radius:0 3px 3px 0}
-.mt{margin-left:auto;font-size:13px;color:var(--lt);text-align:right;line-height:1.3}
-.mt b{color:#fff}
-.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;padding:12px;min-height:0}
-.left{display:flex;flex-direction:column;min-height:0;gap:10px}
-.vbox{background:#000;position:relative;flex:1;min-height:240px;display:flex;align-items:center;justify-content:center}
-.vbox video,.vbox iframe,.vbox #yt{width:100%;height:100%;border:0;display:block}
-.vmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#C9CED6;text-align:center;padding:30px;font-size:15px;line-height:1.6;pointer-events:none}
-.vmsg b{color:#fff;font-size:19px}
-.vmsg .warn{margin-top:14px;background:rgba(200,16,46,.18);border:1px solid rgba(200,16,46,.6);padding:10px 14px;color:#fff;font-size:13.5px;max-width:620px}
-.ctl{background:#fff;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.grp{display:flex;align-items:center;gap:6px}
+.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.ghost:hover{background:var(--gbg)}
+.btn.sm{font-size:12.5px;padding:5px 10px}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=email],input[type=password],input[type=url],select.in{font-size:16px;padding:9px 10px;border:1px solid #CBD0D8;border-radius:3px;width:100%;color:var(--navy);background:#fff}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.04em;margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>*{flex:1 1 200px}
+.row>.btn{flex:0 0 auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:7px 8px;text-align:left;white-space:nowrap}
+table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:hover td{background:#F7F8FA}
+.scroll{overflow-x:auto}
+.empty{padding:26px 10px;text-align:center;color:var(--mut)}
+/* login */
+.login{max-width:420px;margin:7vh auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.login .hd{background:var(--navy);color:#fff;padding:20px 22px 16px;border-bottom:5px solid var(--red)}
+.login .hd b{display:block;font-size:22px;letter-spacing:.02em}
+.login .hd span{color:var(--lt);font-size:13px}
+.login .bd{padding:6px 22px 22px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 -22px 4px;padding:0 22px}
+.tabs button{border:0;background:none;padding:12px 4px;margin-right:18px;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--navy);border-bottom-color:var(--red)}
+.err{color:var(--red);font-size:13.5px;margin-top:10px;min-height:1em}
+/* match cards */
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mc{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);cursor:pointer;border-left:5px solid var(--red)}
+.mc:hover{box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.mc .d{background:var(--navy);color:var(--lt);font-size:12.5px;padding:6px 12px;display:flex;justify-content:space-between}
+.mc .n{padding:10px 12px 12px;font-weight:700;color:var(--navy);font-size:15px}
+.mc .n em{font-style:normal;color:var(--red);font-size:18px;margin:0 6px}
+/* match view */
+.mh{background:var(--navy);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+.mh .t{font-size:20px;font-weight:700}
+.mh .t em{font-style:normal;color:var(--pink);margin:0 8px;white-space:nowrap}
+.mh .s{color:var(--lt);font-size:13px}
+.mh .sets{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.mh .sets span{background:#2A3142;padding:2px 8px;font-size:13px;border-radius:2px}
+.mt{display:flex;gap:0;background:#fff;border-bottom:2.5px solid var(--red);margin-bottom:12px;overflow-x:auto}
+.mt a{padding:11px 18px;font-weight:700;color:var(--mut);text-decoration:none;white-space:nowrap}
+.mt a.on{background:var(--red);color:#fff}
+.kl{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:start}
+.vbox{background:#000;position:relative;aspect-ratio:16/9;width:100%}
+.vbox #yt,.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--lt);text-align:center;padding:20px;pointer-events:none}
+.vmsg b{color:#fff;font-size:18px}
+.now{background:var(--navy);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:12px;min-height:44px;flex-wrap:wrap}
+.now .a{background:var(--red);font-weight:700;font-size:17px;padding:2px 10px;white-space:nowrap}
+.now .b{font-weight:700}
+.now .c{color:var(--lt);font-size:12.5px;margin-left:auto}
+.ctl{background:#fff;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .lbl{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.05em}
-.cb{font-size:13px;border:1px solid var(--line);background:var(--gbg);color:var(--navy);padding:6px 10px;border-radius:3px;cursor:pointer;font-weight:700}
-.cb:hover{background:#E4E8EE}
+.cb{font-size:13px;border:1px solid var(--line);background:var(--gbg);color:var(--navy);padding:7px 10px;border-radius:3px;cursor:pointer;font-weight:700;min-height:36px}
 .cb.big{background:var(--navy);color:#fff;border-color:var(--navy);min-width:96px}
-.cb.big:hover{background:#2A3142}
-.off{min-width:62px;text-align:center;font-weight:700;color:var(--red);font-size:15px}
-.num{width:46px;font-size:14px;padding:4px 6px;border:1px solid var(--line);border-radius:3px;text-align:center;font-weight:700;color:var(--navy)}
-.cnt{font-weight:700;color:var(--navy);font-size:14px}
-.now{background:var(--navy);color:#fff;padding:9px 14px;display:flex;align-items:center;gap:14px;min-height:46px}
-.now .a{background:var(--red);font-weight:700;font-size:18px;padding:3px 12px;white-space:nowrap}
-.now .b{font-size:15px;font-weight:700}
-.now .c{color:var(--lt);font-size:13px;margin-left:auto;white-space:nowrap}
-.right{background:#fff;display:flex;flex-direction:column;min-height:0;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.off{min-width:58px;text-align:center;font-weight:700;color:var(--red)}
+.num{width:50px;font-size:15px;padding:5px;border:1px solid var(--line);border-radius:3px;text-align:center;font-weight:700;color:var(--navy)}
+.side{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;flex-direction:column;max-height:calc(100vh - 120px);position:sticky;top:64px}
 .fl{padding:10px 12px;border-bottom:2.5px solid var(--red);display:flex;flex-direction:column;gap:8px}
-.fl select{width:100%;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:3px;color:var(--navy);font-weight:700;background:#fff}
+.fl select{width:100%;font-size:15px;padding:7px;border:1px solid var(--line);border-radius:3px;color:var(--navy);font-weight:700;background:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--txt);padding:4px 9px;border-radius:3px;cursor:pointer;user-select:none}
+.chip{font-size:13px;border:1px solid var(--line);background:#fff;padding:5px 9px;border-radius:3px;cursor:pointer;user-select:none}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .chip small{opacity:.7;margin-left:3px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.list{flex:1;overflow:auto;min-height:0}
-.it{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;padding:6px 10px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lh{padding:7px 12px;background:var(--gbg);font-size:12.5px;color:var(--mut)}
+.lh b{color:var(--navy)}
+.list{overflow:auto;flex:1;min-height:120px}
+.it{display:grid;grid-template-columns:30px 1fr auto;gap:1px 8px;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
 .it:hover{background:#F3F5F8}
 .it.on{background:var(--sel);box-shadow:inset 4px 0 0 var(--red)}
 .it .n{color:var(--mut);font-size:12px;text-align:right}
-.it .p{font-weight:700;color:var(--navy);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .p{font-weight:700;color:var(--navy);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .p span{color:var(--red)}
-.it .d{grid-column:2;font-size:12px;color:var(--mut)}
-.it .t{font-size:12px;color:var(--mut);text-align:right}
+.it .d{grid-column:2;font-size:12.5px;color:var(--mut)}
+.it .tm{font-size:12px;color:var(--mut);text-align:right;white-space:nowrap}
 .ev{display:inline-block;min-width:22px;text-align:center;font-weight:700;border-radius:3px;padding:0 5px;margin-right:4px}
 .e1{background:#E8F5EC;color:#15803D}.e2{background:#EEF6E9;color:#3F7D20}.e3{background:#EEF1F5;color:#4B5563}
 .e4{background:#FEF3C7;color:#B45309}.e5{background:#FDE7DA;color:#C2410C}.e6{background:#FBE7EA;color:#C8102E}
-.lh{padding:7px 12px;background:var(--gbg);font-size:12.5px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
-.lh b{color:var(--navy)}
-.empty{padding:30px 16px;color:var(--mut);text-align:center;font-size:14px;line-height:1.6}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-left:5px solid var(--red);font-size:13.5px;box-shadow:0 3px 10px rgba(0,0,0,.3);display:none;z-index:30;max-width:80%}
+/* report */
+table.r{width:100%;border-collapse:collapse;font-size:13.5px;min-width:860px}
+table.r th{background:var(--navy);color:#fff;font-size:11.5px;font-weight:700;padding:5px 4px;text-align:center;white-space:nowrap}
+table.r th.g1{background:var(--red)}
+table.r th.g2{background:var(--dk)}
+table.r td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+table.r td.l{text-align:left;font-weight:700;color:var(--navy);padding-left:8px}
+table.r td.f{color:var(--red);font-weight:700}
+table.r td.pt{font-weight:700;color:var(--navy);background:var(--gbg)}
+table.r tr.tot td{background:var(--gbg);font-weight:700;color:var(--navy);border-top:2px solid var(--navy)}
+table.r tr.me td{background:var(--sel)}
+table.r td.bl{border-left:2px solid var(--line)}
+.g{color:#15803D}.y{color:#B45309}.rr{color:#C8102E}
+/* access */
+.acc td{padding:6px 8px}
+.acc select{font-size:14px;padding:6px;border:1px solid var(--line);border-radius:3px;max-width:260px}
+.sw{width:20px;height:20px;accent-color:var(--red);cursor:pointer}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-left:5px solid var(--red);font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.3);display:none;z-index:30;max-width:90%}
 #toast.on{display:block}
-#over{position:fixed;inset:0;background:rgba(28,34,48,.82);color:#fff;display:none;align-items:center;justify-content:center;z-index:20;font-size:24px;font-weight:700;border:6px dashed var(--red)}
-#over.on{display:flex}
-kbd{background:#EEF1F5;border:1px solid #D5D9E0;border-radius:3px;padding:0 5px;font-family:inherit;font-size:11px;color:var(--txt)}
-@media (max-width:1000px){.main{grid-template-columns:1fr}.right{min-height:420px}}
+@media (max-width:900px){
+  .kl{grid-template-columns:1fr}
+  .side{position:static;max-height:none}
+  .list{max-height:60vh}
+  .wrap{padding:10px}
+  .who span.nm{display:none}
+}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div class="tb">
-  <div class="brand"><i></i>MAÇ VİDEO • KLİP</div>
-  <button class="btn red" data-act="dvw">.dvw yükle</button>
-  <button class="btn" data-act="mp4">Video dosyası seç (MP4)</button>
-  <div class="yt"><input id="ytIn" placeholder="ya da YouTube linki yapıştır"><button class="btn" data-act="yt">YouTube</button></div>
-  <div class="mt" id="mt"></div>
-</div>
-<div class="main">
-  <div class="left">
-    <div class="vbox" id="vbox"><div class="vmsg" id="vmsg"></div></div>
-    <div class="now" id="now"></div>
-    <div class="ctl">
-      <div class="grp"><button class="cb" data-act="prev" title="Önceki klip (←)">⏮ Önceki</button><button class="cb big" data-act="toggle" id="bPlay" title="Oynat / duraklat (boşluk)">▶ Oynat</button><button class="cb" data-act="next" title="Sonraki klip (→)">Sonraki ⏭</button><button class="cb" data-act="again" title="Klibi baştan oynat (R)">↺</button></div>
-      <div class="grp"><span class="lbl">KAYDIRMA</span><button class="cb" data-off="-1">−1</button><button class="cb" data-off="-0.5">−0.5</button><span class="off" id="offV">0.0 s</span><button class="cb" data-off="0.5">+0.5</button><button class="cb" data-off="1">+1</button><button class="cb" data-off="0" title="Sıfırla">0</button></div>
-      <div class="grp"><span class="lbl">ÖNCE</span><input class="num" id="pre" type="number" min="0" max="20" step="1"><span class="lbl">SONRA</span><input class="num" id="post" type="number" min="1" max="20" step="1"><span class="lbl">SN</span></div>
-      <label class="grp" style="cursor:pointer"><input type="checkbox" id="auto"> <span class="lbl">OTOMATİK DEVAM</span></label>
-    </div>
-  </div>
-  <div class="right">
-    <div class="fl" id="fl"></div>
-    <div class="lh" id="lh"></div>
-    <div class="list" id="list"></div>
-  </div>
-</div>
+<div id="app"><div class="empty">Yükleniyor…</div></div>
 <input type="file" id="fDvw" accept=".dvw" hidden>
-<input type="file" id="fMp4" accept="video/*,.mp4,.mov,.mkv,.avi,.m4v" hidden>
-<div id="over">Bırak — .dvw ya da video dosyası</div>
 <div id="toast"></div>
 <script>
-(function () {
+{
 'use strict';
-var KEY = 'mac_video_klip_v1';
-var SK = { S: 'Servis', R: 'Karşılama', A: 'Atak', B: 'Blok', D: 'Defans', E: 'Pas', F: 'Free' };
-var SKO = ['S', 'R', 'A', 'B', 'D', 'E', 'F'];
-var EVO = ['#', '+', '!', '-', '/', '='], EVL = { '#': '#', '+': '+', '!': '!', '-': '−', '/': '/', '=': '=' };
-var EVC = { '#': 'e1', '+': 'e2', '!': 'e3', '-': 'e4', '/': 'e5', '=': 'e6' };
-var S = { m: null, yts: {}, offs: {}, pre: 3, post: 4, auto: true, team: '*', pl: 0, sk: ['A'], ev: [], sets: [] };
-var list = [], cur = -1, playing = false, PL = null, ytP = null, ytReady = false, fileName = '';
+/* ====== AYARLAR (Supabase > Connect) ====== */
+const SUPABASE_URL = 'https://pdbwbmdaxoqjlwilbqcg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kpa2dcKdedjU_meW9syVvw_nXIqHdnL';
+/* ========================================== */
 
-function $(id) { return document.getElementById(id); }
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-function restore() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) for (var k in s) S[k] = s[k]; } catch (e) {} }
-var tt; function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { el.className = ''; }, 4000); }
-function clean(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
-function mmss(t) { t = Math.max(0, Math.round(t)); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('app');
+let tt; const toast = t => { const el = $('toast'); el.textContent = t; el.className = 'on'; clearTimeout(tt); tt = setTimeout(() => { el.className = ''; }, 3800); };
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const P = x => { const v = Math.round(Math.abs(x) * 100 + 1e-9); return (x < 0 && v ? '-' : '') + v + '%'; };
+const pc = (n, d) => d ? P(n / d) : '–';
+const mmss = t => { t = Math.max(0, Math.round(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const fdate = iso => { const p = (iso || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; };
+const norm = s => (s || '').toLocaleUpperCase('tr-TR').replace(/[ÇĞİIÖŞÜÂÎÛ]/g, c => ({ 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'I': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U', 'Â': 'A', 'Î': 'I', 'Û': 'U' }[c])).replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+const SK = { S: 'Servis', R: 'Karşılama', A: 'Atak', B: 'Blok', D: 'Defans', E: 'Pas', F: 'Free' };
+const SKO = ['S', 'R', 'A', 'B', 'D', 'E', 'F'];
+const EVO = ['#', '+', '!', '-', '/', '='], EVL = { '#': '#', '+': '+', '!': '!', '-': '−', '/': '/', '=': '=' };
+const EVC = { '#': 'e1', '+': 'e2', '!': 'e3', '-': 'e4', '/': 'e5', '=': 'e6' };
 
 /* ---------- .dvw ---------- */
-function parse(text, fn) {
-  var lines = text.split(/\r?\n/), sec = null, X = {};
-  lines.forEach(function (ln) { var m = /^\[3([A-Z0-9\-]+)\]/.exec(ln); if (m) { sec = m[1]; X[sec] = []; } else if (sec && ln) X[sec].push(ln); });
-  if (!X.TEAMS || X.TEAMS.length < 2 || !X.SCOUT) throw new Error('dvw değil');
-  function team(l) { var f = l.split(';'); return { name: clean(f[1]), sets: parseInt(f[2], 10) || 0 }; }
-  function roster(rows) { var r = {}; (rows || []).forEach(function (l) { var f = l.split(';'), n = parseInt(f[1], 10); if (!isNaN(n)) r[n] = clean(clean(f[10]) + ' ' + clean(f[9])); }); return r; }
-  var mt = (X.MATCH && X.MATCH[0] || '').split(';'), d = (mt[0] || '').split('/');
-  var cam = ((X.VIDEO || []).filter(function (l) { return /^Camera0=/.test(l); })[0] || '').replace(/^Camera0=/, '');
-  var acts = [], setNo = 0, hs = 0, as = 0;
-  X.SCOUT.forEach(function (line) {
-    var f = line.split(';'), code = f[0], sn = parseInt(f[8], 10);
+function parseDV(text) {
+  const X = {}; let sec = null;
+  text.split(/\r?\n/).forEach(ln => { const m = /^\[3([A-Z0-9\-]+)\]/.exec(ln); if (m) { sec = m[1]; X[sec] = []; } else if (sec && ln) X[sec].push(ln); });
+  if (!X.TEAMS || X.TEAMS.length < 2 || !X.SCOUT) throw new Error('Bu bir DataVolley .dvw dosyası değil');
+  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
+  const team = l => { const f = l.split(';'); return { name: clean(f[1]), sets: parseInt(f[2], 10) || 0 }; };
+  const roster = rows => { const r = {}; (rows || []).forEach(l => { const f = l.split(';'), n = parseInt(f[1], 10); if (!isNaN(n)) r[n] = clean(clean(f[10]) + ' ' + clean(f[9])); }); return r; };
+  const mt = (X.MATCH && X.MATCH[0] || '').split(';'), d = (mt[0] || '').split('/');
+  const sets = (X.SET || []).map(l => l.split(';')).filter(f => /true/i.test(f[0]) && /\d+\s*-\s*\d+/.test(f[4] || '')).map(f => f[4].replace(/\s/g, ''));
+  const acts = []; let setNo = 0, hs = 0, as = 0;
+  X.SCOUT.forEach(line => {
+    const f = line.split(';'), code = f[0], sn = parseInt(f[8], 10);
     if (sn && sn !== setNo) { setNo = sn; hs = 0; as = 0; }
-    var p = /^[*a]p(\d+):(\d+)/.exec(code); if (p) { hs = +p[1]; as = +p[2]; return; }
-    var m = /^([*a])(\d\d)([SRABDEF])(.)([#+!\-\/=])/.exec(code); if (!m) return;
-    var vt = parseFloat(f[12]); if (!(vt >= 0) || f[12] === '') return;
+    const p = /^[*a]p(\d+):(\d+)/.exec(code); if (p) { hs = +p[1]; as = +p[2]; return; }
+    const m = /^([*a])(\d\d)([SRABDEF])(.)([#+!\-\/=])/.exec(code); if (!m) return;
+    const vt = f[12] === '' ? NaN : parseFloat(f[12]);
     acts.push({ t: m[1], f: +m[2], k: m[3], ty: m[4], e: m[5], c: code.slice(6, 8).replace(/~/g, ''), sz: code.charAt(9).replace('~', ''),
-                ez: code.charAt(10).replace('~', ''), set: setNo, hs: hs, as: as, vt: vt });
+      ez: code.charAt(10).replace('~', ''), set: setNo, hs, as, vt });
   });
-  return { id: [mt[0], mt[1], clean(X.TEAMS[0].split(';')[0]), clean(X.TEAMS[1].split(';')[0])].join('|'), file: fn,
-           date: d.length === 3 ? ('0' + d[1]).slice(-2) + '.' + ('0' + d[0]).slice(-2) + '.' + d[2] : '',
-           home: team(X.TEAMS[0]), away: team(X.TEAMS[1]), pl: { '*': roster(X['PLAYERS-H']), a: roster(X['PLAYERS-V']) },
-           video: cam.split(/[\\\/]/).pop(), acts: acts };
+  return { date: d.length === 3 ? d[2] + '-' + d[0].padStart(2, '0') + '-' + d[1].padStart(2, '0') : null,
+    home: team(X.TEAMS[0]), away: team(X.TEAMS[1]), pl: { '*': roster(X['PLAYERS-H']), a: roster(X['PLAYERS-V']) }, sets, acts };
 }
-function decode(buf) { try { return new TextDecoder('windows-1254').decode(buf); } catch (e) { return new TextDecoder('iso-8859-1').decode(buf); } }
-async function loadDvw(file) {
-  try {
-    var m = parse(decode(await file.arrayBuffer()), file.name);
-    var same = S.m && S.m.id === m.id;
-    S.m = m; if (!same) { S.pl = 0; S.sets = []; S.ev = []; S.team = '*'; }
-    cur = -1; save(); renderAll();
-    var yid = S.yts[m.id]; $('ytIn').value = yid ? 'https://youtu.be/' + yid : '';
-    if (yid && !(PL && PL.kind === 'file')) useYT(yid);
-    toast(m.home.name + ' – ' + m.away.name + ' yüklendi: ' + m.acts.length + ' kayıt' + (m.video ? '  •  video: ' + m.video : ''));
-  } catch (e) { toast(file.name + ' okunamadı'); }
+const decode = buf => { try { return new TextDecoder('windows-1254').decode(buf); } catch (e) { return new TextDecoder('iso-8859-1').decode(buf); } };
+
+/* ---------- state ---------- */
+let sb = null, ME = null, booting = false, queued;
+const MC = {};                                      // maç önbelleği: id -> {row, d}
+const PREF = lsGet('mv_pref', { pre: 3, post: 4, auto: true });
+const LOFF = lsGet('mv_loff', {});
+
+function errTR(e) {
+  const m = (e && (e.message || e.error_description)) || String(e);
+  if (/Invalid login/i.test(m)) return 'E-posta ya da şifre yanlış.';
+  if (/already registered|already exists/i.test(m)) return 'Bu e-posta ile zaten bir hesap var. Giriş yap.';
+  if (/at least 6/i.test(m)) return 'Şifre en az 6 karakter olmalı.';
+  if (/rate limit/i.test(m)) return 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.';
+  if (/Email not confirmed/i.test(m)) return 'E-posta onaylanmamış. (Supabase\'de "Confirm email" kapatılmalı.)';
+  if (/invalid.*email|email.*invalid/i.test(m)) return 'E-posta adresi geçersiz.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.';
+  return m;
 }
 
-/* ---------- player ---------- */
-function offset() { return S.m ? (S.offs[S.m.id] || 0) : 0; }
-function useFile(file) {
-  destroyYT();
-  var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'auto';
-  v.src = URL.createObjectURL(file); fileName = file.name;
-  var box = $('vbox'); box.querySelectorAll('video,#yt,iframe').forEach(function (x) { x.remove(); }); box.insertBefore(v, $('vmsg'));
-  v.addEventListener('play', syncBtn); v.addEventListener('pause', syncBtn);
-  PL = { kind: 'file', ready: true, seek: function (t) { v.currentTime = t; }, play: function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); },
-         pause: function () { v.pause(); }, time: function () { return v.currentTime; }, paused: function () { return v.paused; } };
-  msg(); renderNow(); renderMt();
+/* ---------- boot / auth ---------- */
+async function boot(session) {
+  if (booting) { queued = { session }; return; } booting = true;
+  try {
+    if (!session) { ME = null; renderLogin(); return; }
+    const { data: p, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    if (error) throw error;
+    ME = { user: session.user, p };
+    if (!p) { renderBlocked('Hesabın kaldırılmış. Antrenörle görüş.'); return; }
+    if (!p.approved) { renderBlocked('Hesabın oluşturuldu. Antrenör onayladığında maçları görebileceksin.', true); return; }
+    route();
+  } catch (e) { app.innerHTML = '<div class="wrap"><div class="card"><b>Hata:</b> ' + esc(errTR(e)) + '</div></div>'; }
+  finally { booting = false; if (queued) { const q = queued; queued = null; boot(q.session); } }
+}
+function renderLogin(mode) {
+  mode = mode || 'in';
+  app.innerHTML = '<div class="login"><div class="hd"><b>TVF SPOR LİSESİ</b><span>Maç video • klip • rapor</span></div><div class="bd">' +
+    '<div class="tabs"><button data-lm="in" class="' + (mode === 'in' ? 'on' : '') + '">Giriş</button><button data-lm="up" class="' + (mode === 'up' ? 'on' : '') + '">Kayıt ol</button></div>' +
+    '<form id="lf">' + (mode === 'up' ? '<label class="f" for="lName">AD SOYAD</label><input type="text" id="lName" autocomplete="name" required>' : '') +
+    '<label class="f" for="lMail">E-POSTA</label><input type="email" id="lMail" autocomplete="email" required>' +
+    '<label class="f" for="lPass">ŞİFRE' + (mode === 'up' ? ' (en az 6 karakter)' : '') + '</label><input type="password" id="lPass" autocomplete="' + (mode === 'up' ? 'new-password' : 'current-password') + '" required minlength="6">' +
+    '<div style="margin-top:16px"><button class="btn red" style="width:100%;padding:11px" type="submit">' + (mode === 'up' ? 'Kayıt ol' : 'Giriş yap') + '</button></div>' +
+    '<div class="err" id="lErr"></div></form>' +
+    (mode === 'up' ? '<div class="mut" style="margin-top:8px">Kayıttan sonra antrenörün hesabını onaylaması gerekir.</div>' : '') + '</div></div>';
+  $('lf').onsubmit = async ev => {
+    ev.preventDefault();
+    const btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true; $('lErr').textContent = '';
+    const email = $('lMail').value.trim(), password = $('lPass').value;
+    try {
+      if (mode === 'up') {
+        const full_name = $('lName').value.trim();
+        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name } } });
+        if (error) throw error;
+        if (!data.session) { $('lErr').textContent = 'Kayıt alındı. E-postana gelen onay bağlantısına tıkla, sonra giriş yap.'; btn.disabled = false; }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+    } catch (e) { $('lErr').textContent = errTR(e); btn.disabled = false; }
+  };
+}
+function renderBlocked(text, wait) {
+  app.innerHTML = '<div class="login"><div class="hd"><b>TVF SPOR LİSESİ</b><span>Maç video • klip • rapor</span></div><div class="bd" style="padding-top:18px">' +
+    '<p style="font-size:16px;color:var(--navy);font-weight:700">' + esc(text) + '</p>' + (wait ? '<p class="mut">Onaydan sonra bu sayfayı yenile.</p>' : '') +
+    '<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="reload">Yenile</button><button class="btn" data-act="logout">Çıkış</button></div></div></div>';
+}
+
+/* ---------- layout ---------- */
+const isCoach = () => ME && ME.p && ME.p.role === 'coach';
+let pendingCount = 0;
+function shell(active, body) {
+  const nav = isCoach() ? '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlar</a><a href="#oyuncular" class="' + (active === 'pl' ? 'on' : '') + '">Oyuncular' +
+    (pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</a></div>' : '<div class="nav"><a href="#" class="' + (active === 'home' ? 'on' : '') + '">Maçlarım</a></div>';
+  app.innerHTML = '<div class="top"><div class="brand" data-act="home"><i></i>TVF MAÇ VİDEO</div>' + nav +
+    '<div class="who"><span class="nm"><b>' + esc(ME.p.full_name || ME.user.email) + '</b></span>' + (isCoach() ? '<span class="role">ANTRENÖR</span>' : '') +
+    '<button class="btn sm ghost" data-act="logout">Çıkış</button></div></div><div class="wrap" id="main">' + body + '</div>';
+}
+function route() {
+  if (!ME || !ME.p || !ME.p.approved) return;
+  stopClip();
+  const h = location.hash.replace(/^#\/?/, '');
+  const m = /^mac\/([\w-]+)(?:\/(\w+))?/.exec(h);
+  if (m) return viewMatch(m[1], m[2] || 'klip');
+  if (h === 'oyuncular' && isCoach()) return viewPlayers();
+  return viewHome();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- home ---------- */
+async function loadPending() {
+  if (!isCoach()) return;
+  const { data } = await sb.from('profiles').select('id').eq('approved', false);
+  pendingCount = (data || []).length;
+}
+async function viewHome() {
+  shell('home', '<div class="empty">Yükleniyor…</div>');
+  try {
+    await loadPending();
+    const { data: ms, error } = await sb.from('matches').select('id,match_date,title,team_name,score,youtube_id,created_at').order('match_date', { ascending: false });
+    if (error) throw error;
+    if (isCoach()) {
+      const { data: acc } = await sb.from('match_access').select('match_id');
+      const cnt = {}; (acc || []).forEach(a => { cnt[a.match_id] = (cnt[a.match_id] || 0) + 1; });
+      shell('home', newMatchCard() + '<div class="card"><h2>Maçlar<span>' + ms.length + ' maç</span></h2>' + (ms.length ?
+        '<div class="scroll"><table class="t"><tr><th>Tarih</th><th>Maç</th><th>Skor</th><th>Video</th><th>İzinli oyuncu</th><th></th></tr>' + ms.map(m =>
+          '<tr><td>' + esc(fdate(m.match_date)) + '</td><td><a href="#mac/' + m.id + '/klip"><b>' + esc(m.title) + '</b></a></td><td>' + esc(m.score || '') + '</td>' +
+          '<td>' + (m.youtube_id ? '<span class="g">✓</span>' : '<span class="rr">yok</span>') + '</td><td>' + (cnt[m.id] || 0) + '</td>' +
+          '<td style="text-align:right;white-space:nowrap"><a class="btn sm ghost" href="#mac/' + m.id + '/klip">Aç</a> <a class="btn sm" href="#mac/' + m.id + '/izin">İzinler</a></td></tr>').join('') +
+        '</table></div>' : '<div class="empty">Henüz maç yok. Yukarıdan .dvw dosyası seçerek ilk maçı ekle.</div>') + '</div>');
+    } else {
+      shell('home', '<h1 style="margin:4px 0 12px">Maçlarım</h1>' + (ms.length ? '<div class="mlist">' + ms.map(m =>
+        '<div class="mc" data-go="#mac/' + m.id + '/klip"><div class="d"><span>' + esc(fdate(m.match_date)) + '</span><span>' + (m.youtube_id ? 'video ✓' : 'video yok') + '</span></div>' +
+        '<div class="n">' + esc(m.title) + (m.score ? '<em>' + esc(m.score) + '</em>' : '') + '</div></div>').join('') + '</div>'
+        : '<div class="card empty">Henüz sana açılmış maç yok. Antrenör maç paylaştığında burada görünecek.</div>'));
+    }
+  } catch (e) { $('main').innerHTML = '<div class="card">Hata: ' + esc(errTR(e)) + '</div>'; }
+}
+let NEW = null;   // yeni maç taslağı
+function newMatchCard() {
+  let h = '<div class="card"><h2>Yeni maç ekle</h2>';
+  if (!NEW) return h + '<div class="row"><div><div class="mut">1) DataVolley .dvw dosyasını seç  •  2) bizim takımı ve YouTube linkini kontrol et  •  3) Kaydet</div></div>' +
+    '<button class="btn red" data-act="pickdvw">.dvw dosyası seç</button></div></div>';
+  const d = NEW.d, our = NEW.team;
+  h += '<div class="mut" style="margin-bottom:6px">' + esc(NEW.file) + '  •  ' + esc(fdate(d.date)) + '  •  ' + d.acts.length + ' kayıt</div>' +
+    '<div class="row"><div><label class="f" for="nTeam">BİZİM TAKIM</label><select class="in" id="nTeam">' + [d.home.name, d.away.name].map(n => '<option' + (n === our ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>' +
+    '<div><label class="f" for="nTitle">MAÇ ADI</label><input type="text" id="nTitle" value="' + esc(NEW.title) + '"></div></div>' +
+    '<div class="row"><div><label class="f" for="nYt">YOUTUBE LİNKİ (sonra da eklenebilir)</label><input type="url" id="nYt" placeholder="https://youtu.be/..."></div>' +
+    '<button class="btn ghost" data-act="cancelnew">Vazgeç</button><button class="btn red" data-act="savenew">Kaydet</button></div></div>';
+  return h;
+}
+function defaultTitle(d, our) {
+  const short = n => n.replace(/\b(SPOR|LISESI|BELEDIYE|KULUBU|AKADEMI|GENCLIK|ANADOLU|1\.LIG|2\.LIG|\d\d-\d\d)\b/gi, '').replace(/\s+/g, ' ').trim() || n;
+  return short(d.home.name) + ' – ' + short(d.away.name);
+}
+async function pickDvw(file) {
+  try {
+    const text = decode(await file.arrayBuffer()), d = parseDV(text);
+    const names = [d.home.name, d.away.name];
+    const our = names.find(n => /TVF/i.test(n)) || names[0];
+    NEW = { file: file.name, text, d, team: our, title: defaultTitle(d, our) };
+    $('main').firstElementChild.outerHTML = newMatchCard();
+  } catch (e) { toast(file.name + ': ' + e.message); }
 }
 function ytId(s) {
-  s = (s || '').trim(); if (/^[\w-]{11}$/.test(s)) return s;
-  var m = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/.exec(s); return m ? m[1] : null;
+  s = (s || '').trim(); if (!s) return null; if (/^[\w-]{11}$/.test(s)) return s;
+  const m = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/.exec(s); return m ? m[1] : undefined;
 }
-function destroyYT() { if (ytP && ytP.destroy) { try { ytP.destroy(); } catch (e) {} } ytP = null; ytReady = false; var y = $('yt'); if (y) y.remove(); }
-function useYT(id) {
-  destroyYT();
-  var box = $('vbox'); box.querySelectorAll('video').forEach(function (x) { x.remove(); });
-  var d = document.createElement('div'); d.id = 'yt'; box.insertBefore(d, $('vmsg'));
-  fileName = '';
-  PL = { kind: 'yt', ready: false, seek: function (t) { if (ytReady) ytP.seekTo(t, true); }, play: function () { if (ytReady) ytP.playVideo(); },
-         pause: function () { if (ytReady) ytP.pauseVideo(); }, time: function () { return ytReady ? ytP.getCurrentTime() : 0; },
-         paused: function () { return !ytReady || ytP.getPlayerState() !== 1; } };
-  msg();
-  function make() {
-    var vars = { rel: 0, playsinline: 1, modestbranding: 1 };
-    if (/^https?:/.test(location.protocol)) vars.origin = location.origin;
-    ytP = new YT.Player('yt', { videoId: id, playerVars: vars, events: {
-      onReady: function () { ytReady = true; PL.ready = true; msg(); renderNow(); },
-      onStateChange: syncBtn,
-      onError: function (e) { msg('YouTube hata ' + e.data); } } });
-  }
+async function saveNew(btn) {
+  const d = NEW.d, team = $('nTeam').value, yt = ytId($('nYt').value);
+  if (yt === undefined) { toast('YouTube linki anlaşılamadı'); return; }
+  const me = team === d.home.name ? d.home : d.away, op = team === d.home.name ? d.away : d.home;
+  btn.disabled = true;
+  const { data, error } = await sb.from('matches').insert({ match_date: d.date, title: $('nTitle').value.trim() || defaultTitle(d), team_name: team,
+    score: me.sets + '–' + op.sets, youtube_id: yt || null, dvw: NEW.text }).select('id').single();
+  btn.disabled = false;
+  if (error) { toast('Kaydedilemedi: ' + errTR(error)); return; }
+  NEW = null; toast('Maç eklendi. Şimdi hangi oyuncuların göreceğini seç.');
+  location.hash = '#mac/' + data.id + '/izin';
+}
+
+/* ---------- players (coach) ---------- */
+async function viewPlayers() {
+  shell('pl', '<div class="empty">Yükleniyor…</div>');
+  const { data: ps, error } = await sb.from('profiles').select('*').order('created_at', { ascending: true });
+  if (error) { $('main').innerHTML = '<div class="card">Hata: ' + esc(errTR(error)) + '</div>'; return; }
+  const pend = ps.filter(p => !p.approved), ok = ps.filter(p => p.approved);
+  pendingCount = pend.length;
+  shell('pl', '<div class="card"><h2>Onay bekleyenler<span>' + pend.length + '</span></h2>' + (pend.length ? '<div class="scroll"><table class="t"><tr><th>Ad soyad</th><th>E-posta</th><th>Kayıt</th><th></th></tr>' +
+    pend.map(p => '<tr><td><b>' + esc(p.full_name) + '</b></td><td>' + esc(p.email) + '</td><td>' + esc(fdate((p.created_at || '').slice(0, 10))) + '</td>' +
+      '<td style="text-align:right;white-space:nowrap"><button class="btn sm red" data-ap="' + p.id + '">Onayla</button> <button class="btn sm ghost" data-del="' + p.id + '">Reddet</button></td></tr>').join('') +
+    '</table></div>' : '<div class="empty">Onay bekleyen yok. Oyuncular siteye girip "Kayıt ol" dediklerinde burada görünür.</div>') + '</div>' +
+    '<div class="card"><h2>Kullanıcılar<span>' + ok.length + '</span></h2><div class="scroll"><table class="t"><tr><th>Ad soyad</th><th>E-posta</th><th>Rol</th><th></th></tr>' +
+    ok.map(p => '<tr><td><b>' + esc(p.full_name) + '</b></td><td>' + esc(p.email) + '</td><td>' + (p.role === 'coach' ? '<span class="role">ANTRENÖR</span>' : 'Oyuncu') + '</td>' +
+      '<td style="text-align:right;white-space:nowrap">' + (p.id === ME.p.id ? '<span class="mut">sen</span>' :
+        '<button class="btn sm ghost" data-role="' + p.id + '|' + (p.role === 'coach' ? 'player' : 'coach') + '">' + (p.role === 'coach' ? 'Oyuncu yap' : 'Antrenör yap') + '</button> ' +
+        '<button class="btn sm ghost" data-unap="' + p.id + '">Onayı kaldır</button>') + '</td></tr>').join('') + '</table></div></div>');
+}
+async function updProfile(id, patch, msg) {
+  const { error } = await sb.from('profiles').update(patch).eq('id', id);
+  if (error) toast('Hata: ' + errTR(error)); else { toast(msg); viewPlayers(); }
+}
+
+/* ---------- match view ---------- */
+async function getMatch(id) {
+  if (MC[id]) return MC[id];
+  const { data, error } = await sb.from('matches').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('Maç bulunamadı ya da bu maçı görme iznin yok.');
+  const d = parseDV(data.dvw);
+  const side = data.team_name === d.home.name ? '*' : data.team_name === d.away.name ? 'a' : '*';
+  let forma = 0;
+  if (!isCoach()) { const { data: a } = await sb.from('match_access').select('forma').eq('match_id', id).eq('user_id', ME.p.id).maybeSingle(); forma = (a && a.forma) || 0; }
+  return (MC[id] = { row: data, d, side, forma });
+}
+async function viewMatch(id, tab) {
+  shell('home', '<div class="empty">Maç yükleniyor…</div>');
+  let M; try { M = await getMatch(id); } catch (e) { $('main').innerHTML = '<div class="card">' + esc(errTR(e)) + ' <a href="#">Maçlara dön</a></div>'; return; }
+  if (tab === 'izin' && !isCoach()) tab = 'klip';
+  const d = M.d, r = M.row;
+  const tabs = [['klip', 'Klipler'], ['rapor', 'Maç Raporu']].concat(isCoach() ? [['izin', 'İzinler ve video']] : []);
+  $('main').innerHTML = '<div class="mh"><div><div class="t">' + esc(d.home.name) + '<em>' + d.home.sets + '–' + d.away.sets + '</em>' + esc(d.away.name) + '</div>' +
+    '<div class="s">' + esc(fdate(r.match_date)) + '  •  ' + esc(r.title) + '</div></div><div class="sets">' + d.sets.map((s, i) => '<span>' + (i + 1) + '. set ' + esc(s.replace('-', '–')) + '</span>').join('') + '</div></div>' +
+    '<div class="mt">' + tabs.map(t => '<a href="#mac/' + id + '/' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div><div id="tb"></div>';
+  if (tab === 'rapor') $('tb').innerHTML = reportHTML(M);
+  else if (tab === 'izin') viewAccess(M);
+  else clipView(M);
+}
+
+/* ---------- match report ---------- */
+function teamStats(acts, side) {
+  const P_ = {};
+  acts.forEach(a => {
+    if (a.t !== side || a.f <= 0) return;
+    const s = P_[a.f] = P_[a.f] || { f: a.f, S: [0, 0, 0], R: [0, 0, 0, 0], A: [0, 0, 0, 0], B: 0 };
+    if (a.k === 'S') { s.S[0]++; if (a.e === '=') s.S[1]++; if (a.e === '#') s.S[2]++; }
+    else if (a.k === 'R') { s.R[0]++; if (a.e === '=') s.R[1]++; if (a.e === '#' || a.e === '+') s.R[2]++; if (a.e === '#') s.R[3]++; }
+    else if (a.k === 'A') { s.A[0]++; if (a.e === '=') s.A[1]++; if (a.e === '/') s.A[2]++; if (a.e === '#') s.A[3]++; }
+    else if (a.k === 'B' && a.e === '#') s.B++;
+  });
+  return Object.values(P_);
+}
+function cls(x, good, ok) { return x == null ? '' : x >= good ? 'g' : x >= ok ? 'y' : 'rr'; }
+function teamTable(M, side) {
+  const d = M.d, rows = teamStats(d.acts, side).filter(s => s.S[0] + s.R[0] + s.A[0] + s.B > 0);
+  const pts = s => s.A[3] + s.B + s.S[2];
+  rows.sort((a, b) => pts(b) - pts(a) || a.f - b.f);
+  const T = { S: [0, 0, 0], R: [0, 0, 0, 0], A: [0, 0, 0, 0], B: 0 };
+  rows.forEach(s => { [0, 1, 2].forEach(i => T.S[i] += s.S[i]); [0, 1, 2, 3].forEach(i => { T.R[i] += s.R[i]; T.A[i] += s.A[i]; }); T.B += s.B; });
+  const line = (s, lab, tr) => {
+    const rp = s.R[0] ? s.R[2] / s.R[0] : null, ak = s.A[0] ? s.A[3] / s.A[0] : null, ae = s.A[0] ? (s.A[3] - s.A[1] - s.A[2]) / s.A[0] : null;
+    return '<tr class="' + tr + '">' + lab + '<td class="pt">' + (s.A[3] + s.B + s.S[2]) + '</td>' +
+      '<td class="bl">' + s.S[0] + '</td><td>' + s.S[1] + '</td><td>' + s.S[2] + '</td>' +
+      '<td class="bl">' + s.R[0] + '</td><td>' + s.R[1] + '</td><td class="' + cls(rp, .55, .4) + '">' + pc(s.R[2], s.R[0]) + '</td><td>' + pc(s.R[3], s.R[0]) + '</td>' +
+      '<td class="bl">' + s.A[0] + '</td><td>' + s.A[1] + '</td><td>' + s.A[2] + '</td><td>' + s.A[3] + '</td><td class="' + cls(ak, .5, .4) + '">' + pc(s.A[3], s.A[0]) + '</td><td>' + (ae == null ? '–' : P(ae)) + '</td>' +
+      '<td class="bl">' + s.B + '</td></tr>';
+  };
+  const name = side === '*' ? d.home.name : d.away.name, mine = side === M.side;
+  return '<div class="card"><h2>' + esc(name) + '<span>' + (mine ? 'bizim takım' : 'rakip') + '</span></h2><div class="scroll"><table class="r">' +
+    '<tr><th rowspan="2">#</th><th rowspan="2" style="text-align:left">OYUNCU</th><th rowspan="2">SAYI</th><th colspan="3" class="g1">SERVİS</th><th colspan="4" class="g2">KARŞILAMA</th><th colspan="6" class="g1">ATAK</th><th class="g2">BLOK</th></tr>' +
+    '<tr><th>Top</th><th>Hata</th><th>As</th><th>Top</th><th>Hata</th><th>Poz %</th><th>Mük %</th><th>Top</th><th>Hata</th><th>Blok</th><th>Sayı</th><th>Sayı %</th><th>Eff %</th><th>Sayı</th></tr>' +
+    rows.map(s => line(s, '<td class="f">' + s.f + '</td><td class="l">' + esc(d.pl[side][s.f] || '') + '</td>', mine && M.forma && s.f === M.forma ? 'me' : '')).join('') +
+    line(T, '<td></td><td class="l">TAKIM</td>', 'tot') + '</table></div></div>';
+}
+function reportHTML(M) {
+  const other = M.side === '*' ? 'a' : '*';
+  return teamTable(M, M.side) + teamTable(M, other) +
+    '<div class="mut" style="margin:-4px 0 14px">Sayı = atak sayısı + blok sayısı + servis ası  •  Karşılama Poz % = (# + +) / Top, Mük % = # / Top  •  Atak Eff % = (Sayı − Hata − Blok) / Top</div>';
+}
+
+/* ---------- access + video (coach) ---------- */
+function guessForma(name, roster) {
+  const a = norm(name).split(' ').filter(Boolean); if (!a.length) return 0;
+  let best = 0, bs = 0;
+  Object.keys(roster).forEach(f => { const b = norm(roster[f]).split(' '); const sc = a.filter(w => b.indexOf(w) >= 0).length; if (sc > bs) { bs = sc; best = +f; } });
+  return bs >= Math.min(2, a.length) ? best : 0;
+}
+async function viewAccess(M) {
+  const tb = $('tb'); tb.innerHTML = '<div class="empty">Yükleniyor…</div>';
+  const [{ data: ps, error: e1 }, { data: acc, error: e2 }] = await Promise.all([
+    sb.from('profiles').select('id,full_name,email,role,approved').eq('approved', true).order('full_name', { ascending: true }),
+    sb.from('match_access').select('*').eq('match_id', M.row.id)]);
+  if (e1 || e2) { tb.innerHTML = '<div class="card">Hata: ' + esc(errTR(e1 || e2)) + '</div>'; return; }
+  const A = {}; (acc || []).forEach(a => { A[a.user_id] = a; });
+  const roster = M.d.pl[M.side], players = ps.filter(p => p.role === 'player');
+  const opts = (sel) => '<option value="0">— forma seç —</option>' + Object.keys(roster).map(Number).sort((a, b) => a - b).map(f => '<option value="' + f + '"' + (f === sel ? ' selected' : '') + '>#' + f + '  ' + esc(roster[f]) + '</option>').join('');
+  tb.innerHTML = '<div class="card"><h2>Video</h2><div class="row"><div><label class="f" for="aYt">YOUTUBE LİNKİ</label><input type="url" id="aYt" value="' + (M.row.youtube_id ? 'https://youtu.be/' + esc(M.row.youtube_id) : '') + '" placeholder="https://youtu.be/..."></div>' +
+    '<button class="btn" data-act="saveyt">Kaydet</button></div><div class="mut" style="margin-top:6px">Video kaydırması (± saniye) Klipler sekmesinde ayarlanır ve herkes için kaydedilir. Şu an: ' + (M.row.offset_sec || 0).toFixed(1) + ' s</div></div>' +
+    '<div class="card"><h2>Bu maçı kimler görebilir?<span id="accN">' + Object.keys(A).length + ' oyuncu</span></h2>' +
+    (players.length ? '<div class="row" style="margin-bottom:8px"><div class="mut">Kutuyu işaretleyince oyuncu maçı görür. Forma numarası, oyuncunun kendi kliplerinin ve rapordaki satırının otomatik seçilmesi içindir.</div>' +
+      '<button class="btn sm ghost" data-act="allacc">Hepsini işaretle</button></div><div class="scroll"><table class="t acc"><tr><th style="width:40px">Görür</th><th>Oyuncu</th><th>Bu maçtaki forması</th></tr>' +
+      players.map(p => { const a = A[p.id]; const f = a ? (a.forma || 0) : guessForma(p.full_name, roster);
+        return '<tr><td><input type="checkbox" class="sw" data-acc="' + p.id + '"' + (a ? ' checked' : '') + '></td><td><b>' + esc(p.full_name) + '</b><div class="mut">' + esc(p.email) + '</div></td>' +
+          '<td><select data-fo="' + p.id + '">' + opts(f) + '</select>' + (!a && f ? ' <span class="mut">tahmin</span>' : '') + '</td></tr>'; }).join('') + '</table></div>'
+      : '<div class="empty">Onaylı oyuncu yok. Oyuncular kayıt olup sen "Oyuncular" sayfasından onayladığında burada listelenir.</div>') + '</div>' +
+    '<div class="card"><h2>Maçı sil</h2><div class="row"><div class="mut">Maç, izinler ve rapor silinir. YouTube videosu silinmez.</div><button class="btn sm ghost" data-act="delmatch">Maçı sil</button></div></div>';
+  tb.dataset.mid = M.row.id;
+}
+async function setAccess(M, uid, on, forma) {
+  const q = on ? sb.from('match_access').upsert({ match_id: M.row.id, user_id: uid, forma: forma || null })
+               : sb.from('match_access').delete().eq('match_id', M.row.id).eq('user_id', uid);
+  const { error } = await q;
+  if (error) { toast('Kaydedilemedi: ' + errTR(error)); return false; }
+  return true;
+}
+
+/* ---------- clips ---------- */
+let CV = null;                  // {M, list, cur, playing, f: filtreler}
+let ytP = null, ytReady = false, ytLoading = false;
+function offTotal() { if (!CV) return 0; const r = CV.M.row; return (r.offset_sec || 0) + (isCoach() ? 0 : (LOFF[r.id] || 0)); }
+function clipView(M) {
+  CV = { M, list: [], cur: -1, playing: false, f: { team: M.side, pl: isCoach() ? 0 : (M.forma || 0), sk: ['A'], ev: [], sets: [] } };
+  $('tb').innerHTML = '<div class="kl"><div><div class="vbox" id="vbox"><div class="vmsg" id="vmsg"></div></div><div class="now" id="now"></div>' +
+    '<div class="ctl"><div class="grp"><button class="cb" data-c="prev" title="Önceki (←)">⏮</button><button class="cb big" data-c="toggle" id="bPlay">▶ Oynat</button><button class="cb" data-c="next" title="Sonraki (→)">⏭</button><button class="cb" data-c="again" title="Baştan (R)">↺</button></div>' +
+    '<div class="grp"><span class="lbl">KAYDIRMA</span><button class="cb" data-off="-1">−1</button><button class="cb" data-off="-0.5">−½</button><span class="off" id="offV"></span><button class="cb" data-off="0.5">+½</button><button class="cb" data-off="1">+1</button></div>' +
+    '<div class="grp"><span class="lbl">ÖNCE</span><input class="num" id="pre" type="number" min="0" max="20"><span class="lbl">SONRA</span><input class="num" id="post" type="number" min="1" max="20"></div>' +
+    '<label class="grp" style="cursor:pointer"><input type="checkbox" id="auto"> <span class="lbl">OTOMATİK DEVAM</span></label></div></div>' +
+    '<div class="side"><div class="fl" id="fl"></div><div class="lh" id="lh"></div><div class="list" id="list"></div></div></div>';
+  $('pre').value = PREF.pre; $('post').value = PREF.post; $('auto').checked = PREF.auto;
+  showOff(); renderFilters(); renderList(); renderNow();
+  if (M.row.youtube_id) loadYT(M.row.youtube_id); else vmsg('<b>Bu maçın videosu henüz eklenmemiş</b>' + (isCoach() ? '<br>"İzinler ve video" sekmesinden YouTube linkini ekle.' : ''));
+}
+function vmsg(h) { const el = $('vmsg'); if (el) { el.innerHTML = h || ''; el.style.display = h ? 'flex' : 'none'; } }
+function showOff() { const o = offTotal(); $('offV').textContent = (o > 0 ? '+' : '') + o.toFixed(1) + ' s'; }
+function loadYT(id) {
+  vmsg('<b>Video yükleniyor…</b>');
+  const make = () => {
+    if (!$('vbox')) return;
+    const div = document.createElement('div'); div.id = 'yt'; $('vbox').insertBefore(div, $('vmsg'));
+    ytReady = false;
+    ytP = new YT.Player('yt', { videoId: id, playerVars: { rel: 0, playsinline: 1, modestbranding: 1, origin: location.origin },
+      events: { onReady: () => { ytReady = true; vmsg(''); }, onStateChange: syncBtn,
+        onError: e => vmsg('<b>Video açılamadı (YouTube hata ' + e.data + ')</b><br>' + (e.data === 101 || e.data === 150 || e.data === 153 ? 'YouTube Studio\'da videonun "Yerleştirmeye izin ver" ayarı açık olmalı.' : '')) } });
+  };
   if (window.YT && YT.Player) make();
   else {
     window.onYouTubeIframeAPIReady = make;
-    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
-    s.onerror = function () { msg('YouTube yüklenemedi (internet bağlantısı?)'); };
-    document.head.appendChild(s);
+    if (!ytLoading) { ytLoading = true; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => vmsg('<b>YouTube yüklenemedi</b>'); document.head.appendChild(s); }
   }
-  renderMt();
 }
-function msg(err) {
-  var el = $('vmsg'), h = '';
-  if (!S.m) h = '<b>1) .dvw dosyasını yükle</b><br>2) Videoyu seç: bilgisayardaki MP4 ya da YouTube linki<br>3) Sağdan oyuncu ve beceri seç, klibe tıkla<br><br><span style="font-size:13px">Dosyaları sayfaya sürükleyip bırakabilirsin.</span>';
-  else if (!PL) h = '<b>Şimdi videoyu seç</b>' + (S.m.video ? '<br>DataVolley\'deki video: <span style="color:#fff">' + esc(S.m.video) + '</span>' : '') +
-    '<br><br>Bilgisayardaki dosya için “Video dosyası seç”, YouTube için linki yapıştır.';
-  if (err) h = '<b>' + esc(err) + '</b>';
-  if (PL && PL.kind === 'yt' && (err || !ytReady) && location.protocol === 'file:')
-    h += '<div class="warn">YouTube, bilgisayarda çift tıklanarak açılan sayfalarda videoyu oynatmıyor (Hata 153). YouTube ile kullanmak için bu sayfa bir web adresinde olmalı. Şimdilik “Video dosyası seç” ile MP4 kullanabilirsin.</div>';
-  el.innerHTML = h; el.style.display = h ? 'flex' : 'none';
-}
-
-/* ---------- filter + list ---------- */
-function base() {
-  if (!S.m) return [];
-  return S.m.acts.filter(function (a) { return a.t === S.team && a.f > 0 && (!S.pl || a.f === S.pl) && (!S.sets.length || S.sets.indexOf(a.set) >= 0); });
-}
-function build() {
-  list = base().filter(function (a) { return (!S.sk.length || S.sk.indexOf(a.k) >= 0) && (!S.ev.length || S.ev.indexOf(a.e) >= 0); });
+function stopClip() { if (ytP && ytP.destroy) { try { ytP.destroy(); } catch (e) {} } ytP = null; ytReady = false; CV = null; }
+const pname = f => (CV && CV.M.d.pl[CV.f.team] && CV.M.d.pl[CV.f.team][f]) || '';
+function baseActs() {
+  const f = CV.f;
+  return CV.M.d.acts.filter(a => a.t === f.team && a.f > 0 && a.vt >= 0 && (!f.pl || a.f === f.pl) && (!f.sets.length || f.sets.indexOf(a.set) >= 0));
 }
 function detail(a) {
-  var x = [];
+  const x = [];
   if (a.k === 'S' || a.k === 'R') x.push(a.ty === 'Q' ? 'Jump' : (a.ty === 'M' || a.ty === 'H') ? 'Float' : a.ty);
-  if (a.k === 'A' && a.c) x.push(a.c);
-  if (a.k === 'E' && a.c) x.push(a.c);
-  if (a.k === 'S' && a.sz) x.push(a.sz + (a.ez ? '→' + a.ez : ''));
-  if (a.k === 'R' && a.sz) x.push(a.sz + (a.ez ? '→' + a.ez : ''));
+  if ((a.k === 'A' || a.k === 'E') && a.c) x.push(a.c);
+  if ((a.k === 'S' || a.k === 'R') && a.sz) x.push(a.sz + (a.ez ? '→' + a.ez : ''));
   if (a.k === 'A' && a.ez) x.push('→ ' + a.ez);
   return x.join('  •  ');
 }
-function score(a) { var me = a.t === '*' ? a.hs : a.as, op = a.t === '*' ? a.as : a.hs; return me + '–' + op; }
-function pname(f) { return (S.m && S.m.pl[S.team] && S.m.pl[S.team][f]) || ''; }
-function renderMt() {
-  var h = '';
-  if (S.m) h += '<b>' + esc(S.m.home.name) + '  ' + S.m.home.sets + '–' + S.m.away.sets + '  ' + esc(S.m.away.name) + '</b><br>' + esc(S.m.date) + '  •  ' +
-    (PL ? (PL.kind === 'yt' ? 'YouTube' : esc(fileName)) : 'video seçilmedi');
-  $('mt').innerHTML = h;
-}
+const score = a => (a.t === '*' ? a.hs + '–' + a.as : a.as + '–' + a.hs);
 function renderFilters() {
-  var fl = $('fl');
-  if (!S.m) { fl.innerHTML = '<div class="empty" style="padding:6px">Önce .dvw yükle</div>'; return; }
-  var b = S.m.acts.filter(function (a) { return a.t === S.team && a.f > 0; });
-  var players = {}; b.forEach(function (a) { if (!S.sk.length || S.sk.indexOf(a.k) >= 0) players[a.f] = (players[a.f] || 0) + 1; });
-  var sets = []; S.m.acts.forEach(function (a) { if (sets.indexOf(a.set) < 0) sets.push(a.set); }); sets.sort();
-  var bs = base(), skc = {}, evc = {};
-  bs.forEach(function (a) { skc[a.k] = (skc[a.k] || 0) + 1; if (!S.sk.length || S.sk.indexOf(a.k) >= 0) evc[a.e] = (evc[a.e] || 0) + 1; });
-  var h = '<div class="row2"><select id="selTeam"><option value="*"' + (S.team === '*' ? ' selected' : '') + '>' + esc(S.m.home.name) + '</option><option value="a"' + (S.team === 'a' ? ' selected' : '') + '>' + esc(S.m.away.name) + '</option></select>' +
-    '<select id="selPl"><option value="0">Tüm oyuncular</option>' + Object.keys(players).map(Number).sort(function (x, y) { return x - y; }).map(function (f) {
-      return '<option value="' + f + '"' + (S.pl === f ? ' selected' : '') + '>#' + f + '  ' + esc(pname(f)) + '  (' + players[f] + ')</option>'; }).join('') + '</select></div>';
-  h += '<div><div class="lbl" style="margin-bottom:4px">BECERİ</div><div class="chips">' + SKO.map(function (k) {
-    return '<span class="chip' + (S.sk.indexOf(k) >= 0 ? ' on' : '') + '" data-sk="' + k + '">' + SK[k] + '<small>' + (skc[k] || 0) + '</small></span>'; }).join('') + '</div></div>';
-  h += '<div class="row2"><div><div class="lbl" style="margin-bottom:4px">SONUÇ</div><div class="chips">' + EVO.map(function (e) {
-    return '<span class="chip' + (S.ev.indexOf(e) >= 0 ? ' on' : '') + '" data-ev="' + esc(e) + '">' + EVL[e] + '<small>' + (evc[e] || 0) + '</small></span>'; }).join('') + '</div></div>' +
-    '<div><div class="lbl" style="margin-bottom:4px">SET</div><div class="chips">' + sets.map(function (s) {
-    return '<span class="chip' + (S.sets.indexOf(s) >= 0 ? ' on' : '') + '" data-set="' + s + '">' + s + '</span>'; }).join('') + '</div></div></div>';
-  fl.innerHTML = h;
+  const d = CV.M.d, f = CV.f;
+  const players = {}; d.acts.forEach(a => { if (a.t === f.team && a.f > 0 && a.vt >= 0 && (!f.sk.length || f.sk.indexOf(a.k) >= 0)) players[a.f] = (players[a.f] || 0) + 1; });
+  const sets = [...new Set(d.acts.map(a => a.set))].sort();
+  const bs = baseActs(), skc = {}, evc = {};
+  bs.forEach(a => { skc[a.k] = (skc[a.k] || 0) + 1; if (!f.sk.length || f.sk.indexOf(a.k) >= 0) evc[a.e] = (evc[a.e] || 0) + 1; });
+  $('fl').innerHTML = '<div class="two"><select id="selTeam"><option value="*"' + (f.team === '*' ? ' selected' : '') + '>' + esc(d.home.name) + '</option><option value="a"' + (f.team === 'a' ? ' selected' : '') + '>' + esc(d.away.name) + '</option></select>' +
+    '<select id="selPl"><option value="0">Tüm oyuncular</option>' + Object.keys(players).map(Number).sort((x, y) => x - y).map(n => '<option value="' + n + '"' + (f.pl === n ? ' selected' : '') + '>#' + n + '  ' + esc(pname(n)) + '  (' + players[n] + ')</option>').join('') + '</select></div>' +
+    '<div><div class="lbl" style="margin-bottom:4px">BECERİ</div><div class="chips">' + SKO.map(k => '<span class="chip' + (f.sk.indexOf(k) >= 0 ? ' on' : '') + '" data-sk="' + k + '">' + SK[k] + '<small>' + (skc[k] || 0) + '</small></span>').join('') + '</div></div>' +
+    '<div class="two"><div><div class="lbl" style="margin-bottom:4px">SONUÇ</div><div class="chips">' + EVO.map(e => '<span class="chip' + (f.ev.indexOf(e) >= 0 ? ' on' : '') + '" data-ev="' + esc(e) + '">' + EVL[e] + '<small>' + (evc[e] || 0) + '</small></span>').join('') + '</div></div>' +
+    '<div><div class="lbl" style="margin-bottom:4px">SET</div><div class="chips">' + sets.map(s => '<span class="chip' + (f.sets.indexOf(s) >= 0 ? ' on' : '') + '" data-set="' + s + '">' + s + '</span>').join('') + '</div></div></div>';
 }
 function renderList() {
-  build();
-  var tot = list.reduce(function (a, x) { return a + S.pre + S.post; }, 0);
-  $('lh').innerHTML = S.m ? '<span><b>' + list.length + '</b> klip  •  yaklaşık ' + mmss(tot) + '</span><span><kbd>←</kbd> <kbd>→</kbd> klip  <kbd>boşluk</kbd> oynat</span>' : '';
-  var el = $('list');
-  if (!S.m) { el.innerHTML = ''; return; }
-  if (!list.length) { el.innerHTML = '<div class="empty">Bu seçimde klip yok.<br>Beceri ya da sonuç seçimini değiştir.</div>'; return; }
-  el.innerHTML = list.map(function (a, i) {
-    return '<div class="it' + (i === cur ? ' on' : '') + '" data-i="' + i + '"><div class="n">' + (i + 1) + '</div><div class="p"><span>#' + a.f + '</span> ' + esc(pname(a.f)) + '</div>' +
-      '<div class="t">' + mmss(a.vt) + '</div><div class="d"><span class="ev ' + EVC[a.e] + '">' + EVL[a.e] + '</span>' + SK[a.k] + (detail(a) ? '  •  ' + esc(detail(a)) : '') + '</div>' +
-      '<div class="t">' + a.set + '. set  ' + score(a) + '</div></div>';
-  }).join('');
+  const f = CV.f;
+  CV.list = baseActs().filter(a => (!f.sk.length || f.sk.indexOf(a.k) >= 0) && (!f.ev.length || f.ev.indexOf(a.e) >= 0));
+  const L = CV.list;
+  $('lh').innerHTML = '<b>' + L.length + '</b> klip  •  yaklaşık ' + mmss(L.length * (PREF.pre + PREF.post));
+  $('list').innerHTML = L.length ? L.map((a, i) => '<div class="it' + (i === CV.cur ? ' on' : '') + '" data-i="' + i + '"><div class="n">' + (i + 1) + '</div><div class="p"><span>#' + a.f + '</span> ' + esc(pname(a.f)) + '</div>' +
+    '<div class="tm">' + mmss(a.vt) + '</div><div class="d"><span class="ev ' + EVC[a.e] + '">' + EVL[a.e] + '</span>' + SK[a.k] + (detail(a) ? '  •  ' + esc(detail(a)) : '') + '</div>' +
+    '<div class="tm">' + a.set + '. set  ' + score(a) + '</div></div>').join('') : '<div class="empty">Bu seçimde klip yok.</div>';
 }
 function renderNow() {
-  var el = $('now');
-  if (cur < 0 || !list[cur]) { el.innerHTML = '<div class="b" style="color:var(--lt);font-weight:400">' + (S.m ? (PL ? 'Listeden bir klibe tıkla ya da ▶ Oynat ile baştan başla' : 'Video seçilmedi') : '') + '</div>'; return; }
-  var a = list[cur];
+  const el = $('now'); if (!el) return;
+  const a = CV.list[CV.cur];
+  if (!a) { el.innerHTML = '<span style="color:var(--lt)">Listeden bir klibe tıkla ya da ▶ Oynat ile baştan başla</span>'; return; }
   el.innerHTML = '<div class="a">#' + a.f + '</div><div class="b">' + esc(pname(a.f)) + '  •  ' + SK[a.k] + ' ' + EVL[a.e] + (detail(a) ? '  •  ' + esc(detail(a)) : '') + '</div>' +
-    '<div class="c">Klip ' + (cur + 1) + ' / ' + list.length + '  •  ' + a.set + '. set  ' + score(a) + '  •  ' + mmss(a.vt) + '</div>';
+    '<div class="c">Klip ' + (CV.cur + 1) + ' / ' + CV.list.length + '  •  ' + a.set + '. set ' + score(a) + '</div>';
 }
-function renderCtl() {
-  var o = offset(); $('offV').textContent = (o > 0 ? '+' : '') + o.toFixed(1) + ' s';
-  $('pre').value = S.pre; $('post').value = S.post; $('auto').checked = !!S.auto;
-}
-function renderAll() { renderMt(); renderFilters(); renderList(); renderNow(); renderCtl(); msg(); }
 function hl() {
-  var el = $('list'); el.querySelectorAll('.it.on').forEach(function (x) { x.classList.remove('on'); });
-  var it = el.querySelector('.it[data-i="' + cur + '"]'); if (it) { it.classList.add('on'); it.scrollIntoView({ block: 'nearest' }); }
+  const el = $('list'); if (!el) return;
+  el.querySelectorAll('.it.on').forEach(x => x.classList.remove('on'));
+  const it = el.querySelector('.it[data-i="' + CV.cur + '"]'); if (it) { it.classList.add('on'); it.scrollIntoView({ block: 'nearest' }); }
 }
-
-/* ---------- playback ---------- */
 function playClip(i) {
-  if (!list.length) return;
-  if (!PL || !PL.ready) { toast(PL ? 'Video hazırlanıyor…' : 'Önce videoyu seç'); return; }
-  cur = Math.max(0, Math.min(list.length - 1, i));
-  var a = list[cur];
-  PL.seek(Math.max(0, a.vt + offset() - S.pre)); PL.play(); playing = true;
-  hl(); renderNow(); syncBtn();
+  if (!CV || !CV.list.length) return;
+  if (!ytReady) { toast(CV.M.row.youtube_id ? 'Video hazırlanıyor…' : 'Bu maçın videosu yok'); return; }
+  CV.cur = Math.max(0, Math.min(CV.list.length - 1, i));
+  const a = CV.list[CV.cur];
+  ytP.seekTo(Math.max(0, a.vt + offTotal() - PREF.pre), true); ytP.playVideo(); CV.playing = true;
+  hl(); renderNow();
 }
-function endOf() { var a = list[cur]; return a ? a.vt + offset() + S.post : 0; }
-setInterval(function () {
-  if (!playing || !PL || !PL.ready || cur < 0) return;
-  if (PL.paused()) return;
-  var t = PL.time(), a = list[cur]; if (!a) return;
-  var st = a.vt + offset() - S.pre, en = endOf();
-  if (t > en + 2.5 || t < st - 2.5) { playing = false; return; }       // elle ileri/geri sarıldı: klip modundan çık
-  if (t >= en) {
-    if (S.auto && cur < list.length - 1) playClip(cur + 1);
-    else { PL.pause(); playing = false; }
-  }
+function syncBtn() { const b = $('bPlay'); if (b) b.textContent = ytReady && ytP.getPlayerState() === 1 ? '❚❚ Duraklat' : '▶ Oynat'; }
+setInterval(() => {
+  if (!CV || !CV.playing || !ytReady || CV.cur < 0) return;
+  if (ytP.getPlayerState() !== 1) return;
+  const t = ytP.getCurrentTime(), a = CV.list[CV.cur]; if (!a) return;
+  const st = a.vt + offTotal() - PREF.pre, en = a.vt + offTotal() + PREF.post;
+  if (t > en + 2.5 || t < st - 2.5) { CV.playing = false; return; }
+  if (t >= en) { if (PREF.auto && CV.cur < CV.list.length - 1) playClip(CV.cur + 1); else { ytP.pauseVideo(); CV.playing = false; } }
 }, 120);
-function syncBtn() { var b = $('bPlay'); if (b) b.textContent = PL && !PL.paused() ? '❚❚ Duraklat' : '▶ Oynat'; }
-function toggle() {
-  if (!PL || !PL.ready) { toast(PL ? 'Video hazırlanıyor…' : 'Önce videoyu seç'); return; }
-  if (!PL.paused()) { PL.pause(); return; }
-  if (cur < 0) { playClip(0); return; }
-  playing = true; PL.play();
+let offTimer = null;
+function shiftOff(v) {
+  const r = CV.M.row;
+  if (isCoach()) {
+    r.offset_sec = Math.round(((r.offset_sec || 0) + v) * 10) / 10;
+    clearTimeout(offTimer);
+    offTimer = setTimeout(async () => { const { error } = await sb.from('matches').update({ offset_sec: r.offset_sec }).eq('id', r.id); toast(error ? 'Kaydırma kaydedilemedi' : 'Kaydırma herkes için kaydedildi: ' + r.offset_sec.toFixed(1) + ' s'); }, 900);
+  } else { LOFF[r.id] = Math.round(((LOFF[r.id] || 0) + v) * 10) / 10; lsSet('mv_loff', LOFF); }
+  showOff(); if (CV.cur >= 0) playClip(CV.cur);
 }
 
 /* ---------- events ---------- */
-document.addEventListener('click', function (e) {
-  var t = e.target, a = t.closest('[data-act]');
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const lm = t.closest('[data-lm]'); if (lm) { renderLogin(lm.getAttribute('data-lm')); return; }
+  const a = t.closest('[data-act]');
   if (a) {
-    var act = a.getAttribute('data-act');
-    if (act === 'dvw') $('fDvw').click();
-    else if (act === 'mp4') $('fMp4').click();
-    else if (act === 'yt') { var id = ytId($('ytIn').value); if (!id) { toast('YouTube linki anlaşılamadı'); return; } if (S.m) S.yts[S.m.id] = id; save(); useYT(id); }
-    else if (act === 'toggle') toggle();
-    else if (act === 'next') playClip(cur + 1);
-    else if (act === 'prev') playClip(cur - 1);
-    else if (act === 'again') playClip(cur < 0 ? 0 : cur);
+    const act = a.getAttribute('data-act');
+    if (act === 'logout') { stopClip(); history.replaceState(null, '', location.pathname); for (const k in MC) delete MC[k]; await sb.auth.signOut(); return; }
+    if (act === 'reload') { location.reload(); return; }
+    if (act === 'home') { location.hash = '#'; route(); return; }
+    if (act === 'pickdvw') { $('fDvw').click(); return; }
+    if (act === 'cancelnew') { NEW = null; $('main').firstElementChild.outerHTML = newMatchCard(); return; }
+    if (act === 'savenew') { saveNew(a); return; }
+    const mid = $('tb') && $('tb').dataset.mid, M = mid && MC[mid];
+    if (act === 'saveyt' && M) {
+      const y = ytId($('aYt').value); if (y === undefined) { toast('YouTube linki anlaşılamadı'); return; }
+      const { error } = await sb.from('matches').update({ youtube_id: y || null }).eq('id', mid);
+      if (error) toast('Kaydedilemedi: ' + errTR(error)); else { M.row.youtube_id = y || null; toast('Video linki kaydedildi'); }
+      return;
+    }
+    if (act === 'allacc' && M) {
+      for (const cb of document.querySelectorAll('[data-acc]')) if (!cb.checked) { cb.checked = true; const uid = cb.getAttribute('data-acc'); await setAccess(M, uid, true, +document.querySelector('[data-fo="' + uid + '"]').value); }
+      toast('Tüm oyuncular bu maçı görebilir'); viewAccess(M); return;
+    }
+    if (act === 'delmatch' && M) {
+      if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = 'Emin misin? Evet, sil'; a.classList.add('red'); return; }
+      const { error } = await sb.from('matches').delete().eq('id', mid);
+      if (error) toast('Silinemedi: ' + errTR(error)); else { delete MC[mid]; toast('Maç silindi'); location.hash = '#'; }
+      return;
+    }
     return;
   }
-  var o = t.closest('[data-off]');
-  if (o && S.m) { var v = parseFloat(o.getAttribute('data-off')); S.offs[S.m.id] = v === 0 ? 0 : Math.round(((S.offs[S.m.id] || 0) + v) * 10) / 10; save(); renderCtl(); if (cur >= 0) playClip(cur); return; }
-  var c = t.closest('[data-sk],[data-ev],[data-set]');
-  if (c) {
-    var arr, val;
-    if (c.hasAttribute('data-sk')) { arr = S.sk; val = c.getAttribute('data-sk'); }
-    else if (c.hasAttribute('data-ev')) { arr = S.ev; val = c.getAttribute('data-ev'); }
-    else { arr = S.sets; val = +c.getAttribute('data-set'); }
-    var k = arr.indexOf(val); if (k >= 0) arr.splice(k, 1); else arr.push(val);
-    cur = -1; playing = false; save(); renderFilters(); renderList(); renderNow(); return;
+  const go = t.closest('[data-go]'); if (go) { location.hash = go.getAttribute('data-go'); return; }
+  const ap = t.closest('[data-ap]'); if (ap) { updProfile(ap.getAttribute('data-ap'), { approved: true }, 'Onaylandı'); return; }
+  const un = t.closest('[data-unap]'); if (un) { updProfile(un.getAttribute('data-unap'), { approved: false }, 'Onay kaldırıldı'); return; }
+  const rl = t.closest('[data-role]'); if (rl) { const [id, role] = rl.getAttribute('data-role').split('|'); updProfile(id, { role }, role === 'coach' ? 'Antrenör yapıldı' : 'Oyuncu yapıldı'); return; }
+  const dl = t.closest('[data-del]');
+  if (dl) {
+    if (dl.dataset.sure !== '1') { dl.dataset.sure = '1'; dl.textContent = 'Emin misin?'; dl.classList.add('red'); return; }
+    const { error } = await sb.from('profiles').delete().eq('id', dl.getAttribute('data-del'));
+    if (error) toast('Hata: ' + errTR(error)); else { toast('Kayıt reddedildi'); viewPlayers(); }
+    return;
   }
-  var it = t.closest('.it'); if (it) playClip(+it.getAttribute('data-i'));
+  if (!CV) return;
+  const c = t.closest('[data-c]');
+  if (c) {
+    const k = c.getAttribute('data-c');
+    if (k === 'next') playClip(CV.cur + 1); else if (k === 'prev') playClip(CV.cur - 1); else if (k === 'again') playClip(CV.cur < 0 ? 0 : CV.cur);
+    else if (k === 'toggle') { if (!ytReady) { toast('Video hazırlanıyor…'); return; } if (ytP.getPlayerState() === 1) ytP.pauseVideo(); else if (CV.cur < 0) playClip(0); else { CV.playing = true; ytP.playVideo(); } }
+    return;
+  }
+  const o = t.closest('[data-off]'); if (o) { shiftOff(parseFloat(o.getAttribute('data-off'))); return; }
+  const ch = t.closest('[data-sk],[data-ev],[data-set]');
+  if (ch) {
+    let arr, val;
+    if (ch.hasAttribute('data-sk')) { arr = CV.f.sk; val = ch.getAttribute('data-sk'); }
+    else if (ch.hasAttribute('data-ev')) { arr = CV.f.ev; val = ch.getAttribute('data-ev'); }
+    else { arr = CV.f.sets; val = +ch.getAttribute('data-set'); }
+    const i = arr.indexOf(val); if (i >= 0) arr.splice(i, 1); else arr.push(val);
+    CV.cur = -1; CV.playing = false; renderFilters(); renderList(); renderNow(); return;
+  }
+  const it = t.closest('.it'); if (it) playClip(+it.getAttribute('data-i'));
 });
-document.addEventListener('change', function (e) {
-  var t = e.target;
-  if (t.id === 'selTeam') { S.team = t.value; S.pl = 0; cur = -1; save(); renderFilters(); renderList(); renderNow(); }
-  else if (t.id === 'selPl') { S.pl = +t.value; cur = -1; save(); renderFilters(); renderList(); renderNow(); }
-  else if (t.id === 'pre' || t.id === 'post') { var v = Math.max(t.id === 'pre' ? 0 : 1, Math.min(20, parseInt(t.value, 10) || 0)); S[t.id] = v; save(); renderCtl(); renderList(); hl(); }
-  else if (t.id === 'auto') { S.auto = t.checked; save(); }
-  else if (t.id === 'fDvw' && t.files[0]) { loadDvw(t.files[0]); t.value = ''; }
-  else if (t.id === 'fMp4' && t.files[0]) { useFile(t.files[0]); t.value = ''; }
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'fDvw' && t.files[0]) { pickDvw(t.files[0]); t.value = ''; return; }
+  if (t.id === 'nTeam' && NEW) { NEW.team = t.value; return; }
+  const mid = $('tb') && $('tb').dataset.mid, M = mid && MC[mid];
+  if (t.hasAttribute('data-acc') && M) {
+    const uid = t.getAttribute('data-acc'), fo = +document.querySelector('[data-fo="' + uid + '"]').value;
+    if (await setAccess(M, uid, t.checked, fo)) toast(t.checked ? 'Oyuncu bu maçı görebilir' : 'Oyuncunun erişimi kaldırıldı'); else t.checked = !t.checked;
+    if ($('accN')) $('accN').textContent = document.querySelectorAll('[data-acc]:checked').length + ' oyuncu';
+    return;
+  }
+  if (t.hasAttribute('data-fo') && M) {
+    const uid = t.getAttribute('data-fo'), cb = document.querySelector('[data-acc="' + uid + '"]');
+    if (cb && cb.checked && await setAccess(M, uid, true, +t.value)) toast('Forma kaydedildi');
+    return;
+  }
+  if (!CV) return;
+  if (t.id === 'selTeam') { CV.f.team = t.value; CV.f.pl = 0; CV.cur = -1; renderFilters(); renderList(); renderNow(); }
+  else if (t.id === 'selPl') { CV.f.pl = +t.value; CV.cur = -1; renderFilters(); renderList(); renderNow(); }
+  else if (t.id === 'pre' || t.id === 'post') { PREF[t.id] = Math.max(t.id === 'pre' ? 0 : 1, Math.min(20, parseInt(t.value, 10) || 0)); t.value = PREF[t.id]; lsSet('mv_pref', PREF); renderList(); hl(); }
+  else if (t.id === 'auto') { PREF.auto = t.checked; lsSet('mv_pref', PREF); }
 });
-$('ytIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.querySelector('[data-act=yt]').click(); });
-document.addEventListener('keydown', function (e) {
-  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-  if (e.key === ' ') { e.preventDefault(); toggle(); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); playClip(cur + 1); }
-  else if (e.key === 'ArrowLeft') { e.preventDefault(); playClip(cur - 1); }
-  else if (e.key === 'r' || e.key === 'R') playClip(cur < 0 ? 0 : cur);
+document.addEventListener('keydown', e => {
+  if (!CV || /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); document.querySelector('[data-c=toggle]').click(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); playClip(CV.cur + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); playClip(CV.cur - 1); }
+  else if (e.key === 'r' || e.key === 'R') playClip(CV.cur < 0 ? 0 : CV.cur);
 });
-var dc = 0;
-window.addEventListener('dragenter', function (e) { e.preventDefault(); dc++; $('over').className = 'on'; });
-window.addEventListener('dragleave', function () { dc--; if (dc <= 0) { dc = 0; $('over').className = ''; } });
-window.addEventListener('dragover', function (e) { e.preventDefault(); });
-window.addEventListener('drop', function (e) {
-  e.preventDefault(); dc = 0; $('over').className = '';
-  Array.prototype.forEach.call(e.dataTransfer.files, function (f) {
-    if (/\.dvw$/i.test(f.name)) loadDvw(f);
-    else if (/^video\//.test(f.type) || /\.(mp4|mov|mkv|avi|m4v|webm)$/i.test(f.name)) useFile(f);
+
+/* ---------- start ---------- */
+if (!window.supabase || /BURAYA/.test(SUPABASE_URL + SUPABASE_KEY)) {
+  app.innerHTML = '<div class="login"><div class="hd"><b>Ayar eksik</b><span>Supabase bilgileri girilmemiş</span></div><div class="bd" style="padding-top:16px">index.html içindeki SUPABASE_URL ve SUPABASE_KEY satırlarına Supabase "Connect" ekranındaki Project URL ve publishable key yazılmalı.</div></div>';
+} else {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'TOKEN_REFRESHED' || ev === 'USER_UPDATED') { if (ME && session) ME.user = session.user; return; }
+    setTimeout(() => boot(session), 0);
   });
-});
-restore();
-S.yts = S.yts || {};
-var y0 = S.m && S.yts[S.m.id];
-if (y0) $('ytIn').value = 'https://youtu.be/' + y0;
-renderAll();
-if (y0) useYT(y0);
-})();
+}
+}
 </script>
 </body>
 </html>
