@@ -1,0 +1,14 @@
+name: Supabase canli tut
+on:
+  schedule:
+    - cron: '17 5 */2 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Veritabanini durt
+        run: |
+          curl -fsS -X POST "https://pdbwbmdaxoqjlwilbqcg.supabase.co/rest/v1/rpc/ping" \
+            -H "apikey: sb_publishable_kpa2dcKdedjU_meW9syVvw_nXIqHdnL" \
+            -H "Content-Type: application/json" -d '{}'
