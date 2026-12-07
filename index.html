@@ -143,6 +143,98 @@ table.r td.bl{border-left:2px solid var(--line)}
 .own{background:#E8F5EC;color:#15803D;font-size:11px;font-weight:700;padding:0 5px;border-radius:3px;margin-left:4px}
 tr.click{cursor:pointer}
 @media (max-width:700px){.ev2{grid-template-columns:44px 1fr}.ev2 .mm{grid-column:2}.ev2 .ds{grid-column:2}}
+/* ---------- DataVolley tarzı maç raporu ---------- */
+.dvr{background:#fff;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:13px;color:#1f2937}
+.dvh{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+.dvl .lg{font-size:20px;font-weight:700;color:var(--navy)}
+.dvl .ph{color:var(--mut);margin-bottom:6px}
+.dvl .ti{font-size:15px;font-weight:700;border-top:1px solid #333;padding-top:6px;margin:6px 0}
+.inf td{padding:2px 10px 2px 0;font-size:12.5px}
+.dvsc{border:1.5px solid #333;padding:8px 10px}
+.dvsc .tr{display:flex;justify-content:space-between;font-weight:700;font-size:15px;color:var(--navy)}
+.dvsc .tr b{font-size:18px}
+table.st{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
+table.st th{border-bottom:1px solid #333;text-align:left;font-size:11.5px;padding:2px 4px}
+table.st td{padding:2px 4px}
+table.st tr.tt td{border-top:1px solid #333}
+.dvt{overflow-x:auto;margin-top:12px}
+table.dv{width:100%;border-collapse:collapse;font-size:12.5px;min-width:900px;border:1.5px solid #333}
+table.dv th{font-size:11px;font-weight:700;padding:3px 4px;border-bottom:1px solid #333;white-space:nowrap;text-align:center}
+table.dv th.tn{text-align:left;font-size:15px;color:var(--navy);padding-left:8px}
+table.dv th.g{font-size:12px}
+table.dv th.sh{font-size:10.5px;line-height:1.3}
+table.dv th.sh span{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%}
+table.dv th.sh span.srv{border:1.3px solid #333}
+.tg{font-size:11px;font-weight:400;color:var(--mut)}
+table.dv td{padding:3px 4px;text-align:center;white-space:nowrap;border-bottom:1px solid #EDEFF2}
+table.dv td.no{text-align:right;width:34px;color:var(--red);font-weight:700}
+table.dv td.no i{font-style:normal;color:var(--mut);font-size:11px}
+table.dv td.nm{text-align:left;padding-left:8px;font-weight:700;color:var(--navy)}
+table.dv td.pt{font-weight:700}
+table.dv .bl{border-left:1px solid #9AA3AF}
+table.dv td.ex{color:var(--mut)}
+table.dv tr.tot td{border-top:1.5px solid #333;font-weight:700;background:var(--gbg)}
+table.dv tr.ss td{font-size:12px;border-bottom:1px solid #EDEFF2}
+table.dv tr.ss td:first-child{text-align:left;padding-left:8px}
+table.dv tr.me td{background:var(--sel)}
+.bx{display:inline-block;min-width:16px;height:16px;line-height:14px;border:1.3px solid #333;font-size:11px;font-weight:700;text-align:center}
+.bx.st{background:#1f2937;color:#fff}
+.sb{display:inline-block;width:14px;height:7px;border:1.3px solid #333;border-radius:1px;vertical-align:middle}
+.bxc{width:22px;padding:2px!important}
+.co{font-size:12px;color:var(--mut);margin-top:4px}
+.dvb{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;margin-top:14px}
+.dvs,.dvm{border:1.5px solid #333}
+.dvs .hd,.dvm .hd{font-weight:700;padding:4px 8px;border-bottom:1px solid #333;font-size:12.5px;color:var(--navy)}
+.dvs .in{display:flex;gap:10px;padding:6px 8px}
+table.rt{border-collapse:collapse;font-size:12.5px}
+table.rt th{font-size:11px;border-bottom:1px solid #333;padding:1px 6px}
+table.rt td{padding:1px 6px;text-align:center;font-weight:700}
+.sx{display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+table.kr{width:100%;border-collapse:collapse;font-size:12.5px}
+table.kr td{text-align:center;padding:2px 4px}
+table.kr th.kt{font-size:11.5px;font-weight:700;padding:5px 4px 1px;border-top:1px solid #DDE1E6}
+table.kr tr.kh td{font-size:10.5px;color:var(--mut)}
+table.kr tr.kn td{font-weight:700;font-size:11.5px;color:var(--navy);padding-top:6px}
+table.kr td.sep{border-left:1px solid #333;width:4px}
+.dvr .mut{font-size:inherit}
+.lgd{font-size:11px;color:var(--mut);margin-top:10px;line-height:1.6}
+@media (max-width:900px){.dvh,.dvb{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4 portrait;margin:6mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .top,.mh,.mt,.noprint,#toast{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .dvr{box-shadow:none;padding:0;font-size:9px}
+  table.dv{min-width:0;font-size:8.6px}
+  table.dv th{font-size:7.8px}
+  table.dv th.tn{font-size:10.5px}
+  .bx{min-width:12px;height:12px;line-height:10px;font-size:8px}
+  .dvb{grid-template-columns:1fr 1.6fr 1fr}
+  .dvh{grid-template-columns:1fr 1fr}
+  .dvt{overflow:visible;margin-top:5px}
+  .dvh{gap:10px;margin-bottom:4px}
+  .dvl .lg{font-size:15px}.dvl .ti{font-size:11px;margin:3px 0;padding-top:3px}
+  .inf td,table.st{font-size:9px}.inf td{padding:0 8px 0 0}
+  table.st th{font-size:8.5px;padding:1px 4px}table.st td{padding:0 4px}
+  .dvsc{padding:4px 8px}.dvsc .tr{font-size:11px}.dvsc .tr b{font-size:13px}
+  table.dv th,table.dv td{padding:1px 3px}
+  table.dv tr.ss td{font-size:8.6px}
+  table.dv td.no i,.tg{font-size:8px}
+  table.dv th.sh span{width:11px;height:11px;line-height:11px}
+  .sb{width:11px;height:6px}
+  .co{font-size:8.5px;margin-top:2px}
+  .dvb{grid-template-columns:1.2fr 1.5fr 1.2fr;gap:6px;margin-top:6px;break-inside:avoid}
+  .dvs .hd,.dvm .hd{font-size:9.5px;padding:2px 6px}
+  .dvs .in{padding:3px 6px;gap:8px}
+  table.rt,.sx,table.kr{font-size:9px}
+  table.rt th,table.kr tr.kh td{font-size:7.8px}
+  table.kr th.kt{font-size:8.5px;padding:2px 4px 0}
+  table.kr tr.kn td{font-size:8.6px;padding-top:2px}
+  table.kr td{padding:0 3px}
+  .sx{gap:4px}
+  .lgd{font-size:7.5px;margin-top:4px;line-height:1.4}
+}
 #dlg{position:fixed;inset:0;background:rgba(28,34,48,.6);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
 .dlg{background:#fff;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .lnk{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:13px;padding:0;margin-top:12px}
@@ -533,45 +625,142 @@ async function viewMatch(id, tab) {
   else clipView(M);
 }
 
-/* ---------- match report ---------- */
-function teamStats(acts, side) {
-  const P_ = {};
-  acts.forEach(a => {
-    if (a.t !== side || a.f <= 0) return;
-    const s = P_[a.f] = P_[a.f] || { f: a.f, S: [0, 0, 0], R: [0, 0, 0, 0], A: [0, 0, 0, 0], B: 0 };
-    if (a.k === 'S') { s.S[0]++; if (a.e === '=') s.S[1]++; if (a.e === '#') s.S[2]++; }
-    else if (a.k === 'R') { s.R[0]++; if (a.e === '=') s.R[1]++; if (a.e === '#' || a.e === '+') s.R[2]++; if (a.e === '#') s.R[3]++; }
-    else if (a.k === 'A') { s.A[0]++; if (a.e === '=') s.A[1]++; if (a.e === '/') s.A[2]++; if (a.e === '#') s.A[3]++; }
-    else if (a.k === 'B' && a.e === '#') s.B++;
+/* ---------- match report (DataVolley düzeninde) ---------- */
+function dvReport(text) {
+  const X = {}; let sec = null;
+  text.split(/\r?\n/).forEach(ln => { const m = /^\[3([A-Z0-9\-]+)\]/.exec(ln); if (m) { sec = m[1]; X[sec] = []; } else if (sec && ln) X[sec].push(ln); });
+  const clean = s => (s || '').replace(/\s+/g, ' ').trim();
+  const mt = (X.MATCH && X.MATCH[0] || '').split(';'), more = (X.MORE && X.MORE[0] || '').split(';');
+  const tm = l => { const f = (l || '').split(';'); return { name: clean(f[1]), sets: parseInt(f[2], 10) || 0, coach: clean(f[3]), asst: clean(f[4]) }; };
+  const T = { '*': tm(X.TEAMS[0]), a: tm(X.TEAMS[1]) };
+  const roster = rows => (rows || []).map(l => { const f = l.split(';'); return { f: parseInt(f[1], 10), last: clean(f[9]), first: clean(f[10]), st: [3, 4, 5, 6, 7].map(i => clean(f[i])), lib: clean(f[12]) === 'L', role: parseInt(f[13], 10) || 0 }; })
+    .filter(p => !isNaN(p.f)).sort((a, b) => a.f - b.f);
+  const R = { '*': roster(X['PLAYERS-H']), a: roster(X['PLAYERS-V']) };
+  const sets = (X.SET || []).map(l => l.split(';')).filter(f => /true/i.test(f[0]) && /\d+\s*-\s*\d+/.test(f[4] || ''))
+    .map(f => ({ p: [f[1], f[2], f[3]].map(x => clean(x).replace(/\s*-\s*/, '-')), score: clean(f[4]).replace(/\s*-\s*/, '-'), min: parseInt(f[5], 10) || 0 }));
+  // rallies
+  const rallies = [], setter = { '*': {}, a: {} }, firstSrv = {};
+  let cur = [], curSet = 0, srv = null, rot = null;
+  X.SCOUT.forEach(line => {
+    const f = line.split(';'), code = f[0], sn = parseInt(f[8], 10) || curSet;
+    if (sn !== curSet) { curSet = sn; cur = []; srv = null; }
+    let m = /^([*a])P(\d\d)/.exec(code); if (m) { if (!setter[m[1]][curSet]) setter[m[1]][curSet] = +m[2]; return; }
+    m = /^([*a])p(\d+):(\d+)/.exec(code);
+    if (m) {
+      rallies.push({ set: curSet, win: m[1], srv: srv, rot: rot || { '*': +f[9], a: +f[10] }, acts: cur });
+      cur = []; srv = null; rot = null; return;
+    }
+    m = /^([*a])(\d\d)([SRABDEF])(.)([#+!\-\/=])/.exec(code); if (!m) return;
+    const a = { t: m[1], f: +m[2], k: m[3], e: m[5] };
+    if (a.k === 'S') { srv = a.t; rot = { '*': +f[9], a: +f[10] }; if (!firstSrv[curSet]) firstSrv[curSet] = a.t; }
+    cur.push(a);
   });
-  return Object.values(P_);
+  // stats
+  const blank = () => ({ pts: 0, bp: 0, lost: 0, S: [0, 0, 0], R: [0, 0, 0, 0], A: [0, 0, 0, 0], B: 0 });
+  const P = { '*': {}, a: {} }, TS = { '*': {}, a: {} }, TT = { '*': blank(), a: blank() };
+  const rotd = { '*': {}, a: {} }, kor = { '*': { pos: [0, 0, 0, 0], neg: [0, 0, 0, 0], dig: [0, 0, 0, 0] }, a: { pos: [0, 0, 0, 0], neg: [0, 0, 0, 0], dig: [0, 0, 0, 0] } };
+  const pts = { '*': {}, a: {} };
+  rallies.forEach(r => {
+    ['*', 'a'].forEach(t => { const k = r.rot[t]; rotd[t][k] = (rotd[t][k] || 0) + (r.win === t ? 1 : -1); pts[t][r.set] = (pts[t][r.set] || 0) + (r.win === t ? 1 : 0); });
+    const pend = { '*': null, a: null };
+    r.acts.forEach(a => {
+      const tgt = [P[a.t][a.f] = P[a.t][a.f] || blank(), TS[a.t][r.set] = TS[a.t][r.set] || blank(), TT[a.t]];
+      const scored = (a.k === 'A' || a.k === 'B' || a.k === 'S') && a.e === '#';
+      const err = (a.e === '=' && 'SRA'.indexOf(a.k) >= 0) || (a.k === 'A' && a.e === '/');   // K-K: servis, karşılama, atak hatası + bloklanan atak
+      tgt.forEach(s => {
+        if (scored) { s.pts++; if (r.srv === a.t) s.bp++; }
+        if (err) s.lost++;
+        if (a.k === 'S') { s.S[0]++; if (a.e === '=') s.S[1]++; if (a.e === '#') s.S[2]++; }
+        else if (a.k === 'R') { s.R[0]++; if (a.e === '=') s.R[1]++; if (a.e === '#' || a.e === '+') s.R[2]++; if (a.e === '#') s.R[3]++; }
+        else if (a.k === 'A') { s.A[0]++; if (a.e === '=') s.A[1]++; if (a.e === '/') s.A[2]++; if (a.e === '#') s.A[3]++; }
+        else if (a.k === 'B' && a.e === '#') s.B++;
+      });
+      const o = a.t === '*' ? 'a' : '*';
+      if (a.k === 'R') pend[a.t] = (a.e === '#' || a.e === '+') ? 'pos' : 'neg';
+      if (a.k === 'A') {
+        const c = kor[a.t][pend[a.t] || 'dig']; pend[a.t] = null; pend[o] = null;
+        c[3]++; if (a.e === '=') c[0]++; if (a.e === '/') c[1]++; if (a.e === '#') c[2]++;
+      }
+    });
+  });
+  return { league: clean(mt[3]), season: clean(mt[2]), phase: clean(mt[4]), date: clean(mt[0]), time: clean(mt[1]),
+    city: clean(more[3]), hall: clean(more[4]), referees: clean(more[0]), stat: clean(more[5]), spectators: clean(more[1]),
+    T, R, sets, setter, firstSrv, P, TS, TT, rotd, kor, pts, rallies: rallies.length };
 }
-function cls(x, good, ok) { return x == null ? '' : x >= good ? 'g' : x >= ok ? 'y' : 'rr'; }
-function teamTable(M, side) {
-  const d = M.d, rows = teamStats(d.acts, side).filter(s => s.S[0] + s.R[0] + s.A[0] + s.B > 0);
-  const pts = s => s.A[3] + s.B + s.S[2];
-  rows.sort((a, b) => pts(b) - pts(a) || a.f - b.f);
-  const T = { S: [0, 0, 0], R: [0, 0, 0, 0], A: [0, 0, 0, 0], B: 0 };
-  rows.forEach(s => { [0, 1, 2].forEach(i => T.S[i] += s.S[i]); [0, 1, 2, 3].forEach(i => { T.R[i] += s.R[i]; T.A[i] += s.A[i]; }); T.B += s.B; });
-  const line = (s, lab, tr) => {
-    const rp = s.R[0] ? s.R[2] / s.R[0] : null, ak = s.A[0] ? s.A[3] / s.A[0] : null, ae = s.A[0] ? (s.A[3] - s.A[1] - s.A[2]) / s.A[0] : null;
-    return '<tr class="' + tr + '">' + lab + '<td class="pt">' + (s.A[3] + s.B + s.S[2]) + '</td>' +
-      '<td class="bl">' + s.S[0] + '</td><td>' + s.S[1] + '</td><td>' + s.S[2] + '</td>' +
-      '<td class="bl">' + s.R[0] + '</td><td>' + s.R[1] + '</td><td class="' + cls(rp, .55, .4) + '">' + pc(s.R[2], s.R[0]) + '</td><td>' + pc(s.R[3], s.R[0]) + '</td>' +
-      '<td class="bl">' + s.A[0] + '</td><td>' + s.A[1] + '</td><td>' + s.A[2] + '</td><td>' + s.A[3] + '</td><td class="' + cls(ak, .5, .4) + '">' + pc(s.A[3], s.A[0]) + '</td><td>' + (ae == null ? '–' : P(ae)) + '</td>' +
-      '<td class="bl">' + s.B + '</td></tr>';
+const dz = v => v ? v : '.';
+const dpc = (n, d) => d && n ? Math.round(n / d * 100) + '%' : '.';
+const dex = (n, d) => d && n ? '(' + Math.round(n / d * 100) + '%)' : '.';
+const ratio = (a, b) => b ? (Math.round(a / b * 100) / 100).toString().replace('.', ',') : '–';
+const sgn = v => v > 0 ? '+' + v : v < 0 ? String(v) : '.';
+function repTeam(r, t, M, ns) {
+  const tm = r.T[t], pl = r.R[t], P_ = r.P[t], mine = t === M.side;
+  const E = { pts: 0, bp: 0, lost: 0, S: [0, 0, 0], R: [0, 0, 0, 0], A: [0, 0, 0, 0], B: 0 };
+  const cells = s => '<td class="pt">' + dz(s.pts) + '</td><td>' + dz(s.bp) + '</td><td>' + sgn(s.pts - s.lost) + '</td>' +
+    '<td class="bl">' + dz(s.S[0]) + '</td><td>' + dz(s.S[1]) + '</td><td>' + dz(s.S[2]) + '</td>' +
+    '<td class="bl">' + dz(s.R[0]) + '</td><td>' + dz(s.R[1]) + '</td><td>' + dpc(s.R[2], s.R[0]) + '</td><td class="ex">' + dex(s.R[3], s.R[0]) + '</td>' +
+    '<td class="bl">' + dz(s.A[0]) + '</td><td>' + dz(s.A[1]) + '</td><td>' + dz(s.A[2]) + '</td><td>' + dz(s.A[3]) + '</td><td>' + dpc(s.A[3], s.A[0]) + '</td>' +
+    '<td class="bl">' + dz(s.B) + '</td>';
+  const box = (p, i) => {
+    const v = p.st[i] || '';
+    if (/^[1-6]$/.test(v)) return '<span class="bx' + (r.setter[t][i + 1] === p.f ? ' st' : '') + '">' + v + '</span>';
+    if (v === '*') return '<span class="sb" title="Oyuna sonradan girdi"></span>';
+    return '';
   };
-  const name = side === '*' ? d.home.name : d.away.name, mine = side === M.side;
-  return '<div class="card"><h2>' + esc(name) + '<span>' + (mine ? 'bizim takım' : 'rakip') + '</span></h2><div class="scroll"><table class="r">' +
-    '<tr><th rowspan="2">#</th><th rowspan="2" style="text-align:left">OYUNCU</th><th rowspan="2">SAYI</th><th colspan="3" class="g1">SERVİS</th><th colspan="4" class="g2">KARŞILAMA</th><th colspan="6" class="g1">ATAK</th><th class="g2">BLOK</th></tr>' +
-    '<tr><th>Top</th><th>Hata</th><th>As</th><th>Top</th><th>Hata</th><th>Poz %</th><th>Mük %</th><th>Top</th><th>Hata</th><th>Blok</th><th>Sayı</th><th>Sayı %</th><th>Eff %</th><th>Sayı</th></tr>' +
-    rows.map(s => line(s, '<td class="f">' + s.f + '</td><td class="l">' + esc(d.pl[side][s.f] || '') + '</td>', mine && M.forma && s.f === M.forma ? 'me' : '')).join('') +
-    line(T, '<td></td><td class="l">TAKIM</td>', 'tot') + '</table></div></div>';
+  let h = '<div class="dvt"><table class="dv"><thead><tr><th class="tn" colspan="2">' + esc(tm.name) + (mine ? ' <span class="tg">bizim takım</span>' : '') + '</th>' +
+    '<th colspan="' + ns + '" class="sh">Set<br>' + r.sets.map((s, i) => '<span class="' + (r.firstSrv[i + 1] === t ? 'srv' : '') + '">' + (i + 1) + '</span>').join(' ') + '</th>' +
+    '<th colspan="3" class="g">SAYI</th><th colspan="3" class="g bl">SERVİS</th><th colspan="4" class="g bl">KARŞILAMA</th><th colspan="5" class="g bl">ATAK</th><th class="g bl">BLOK</th></tr>' +
+    '<tr><th></th><th></th>' + r.sets.map(() => '<th></th>').join('') + '<th>Top</th><th>BP</th><th>K-K</th><th class="bl">Top</th><th>Hata</th><th>As</th><th class="bl">Top</th><th>Hata</th><th>Poz%</th><th>(Mük%)</th>' +
+    '<th class="bl">Top</th><th>Hata</th><th>Blok</th><th>Sayı</th><th>Sayı%</th><th class="bl">Sayı</th></tr></thead><tbody>';
+  pl.forEach(p => {
+    const s = P_[p.f] || E;
+    h += '<tr class="' + (mine && M.forma && p.f === M.forma ? 'me' : '') + '"><td class="no">' + p.f + (p.lib ? ' <i>L</i>' : '') + '</td><td class="nm">' + esc(p.last + ' ' + p.first) + '</td>' +
+      r.sets.map((x, i) => '<td class="bxc">' + box(p, i) + '</td>').join('') + cells(s) + '</tr>';
+  });
+  h += '<tr class="tot"><td colspan="' + (2 + ns) + '">Oyuncular toplamı</td>' + cells(r.TT[t]) + '</tr>';
+  r.sets.forEach((x, i) => {
+    const s = r.TS[t][i + 1] || E, won = r.pts[t][i + 1] || 0, oe = won - s.S[2] - s.A[3] - s.B;
+    h += '<tr class="ss"><td colspan="' + (2 + ns) + '"><b>' + (i + 1) + '. set</b>  <span class="mut">kazanılan: servis ' + dz(s.S[2]) + ' • atak ' + dz(s.A[3]) + ' • blok ' + dz(s.B) + ' • rakip hatası ' + dz(oe) + '</span></td>' +
+      '<td></td><td></td><td></td>' + cells(s).split('</td>').slice(3).join('</td>') + '</tr>';
+  });
+  h += '</tbody></table></div><div class="co">Başantrenör: <b>' + esc(tm.coach || '–') + '</b>' + (tm.asst ? '   •   Yardımcı: <b>' + esc(tm.asst) + '</b>' : '') + '</div>';
+  return h;
+}
+function repSide(r, t) {
+  const rd = r.rotd[t], tt = r.TT[t], so = tt.pts - tt.bp;
+  return '<div class="dvs"><div class="hd">' + esc(r.T[t].name) + '</div><div class="in"><table class="rt"><tr><th>Rotasyon</th><th>Fark</th></tr>' +
+    [6, 5, 4, 3, 2, 1].map(k => '<tr><td>P' + k + '</td><td class="' + ((rd[k] || 0) > 0 ? 'g' : (rd[k] || 0) < 0 ? 'rr' : '') + '">' + sgn(rd[k] || 0) + '</td></tr>').join('') + '</table>' +
+    '<div class="sx"><div><b>Karşılama ' + tt.R[0] + '</b><br>SO sayısı ' + so + '<br><span class="mut">her ' + ratio(tt.R[0], so) + ' karşılamada 1 sayı</span></div>' +
+    '<div><b>Servis ' + tt.S[0] + '</b><br>BP sayısı ' + tt.bp + '<br><span class="mut">her ' + ratio(tt.S[0], tt.bp) + ' serviste 1 break point</span></div></div></div></div>';
+}
+function repKor(r, M) {
+  const L = M.side, Rt = L === '*' ? 'a' : '*';
+  const blk = (title, c) => {
+    const a = r.kor[L][c], b = r.kor[Rt][c];
+    return '<tr><th colspan="9" class="kt">' + title + '</th></tr><tr class="kh"><td>Hata</td><td>Blok</td><td>Sayı%</td><td>Top</td><td></td><td>Top</td><td>Sayı%</td><td>Blok</td><td>Hata</td></tr>' +
+      '<tr class="kv"><td>' + dz(a[0]) + '</td><td>' + dz(a[1]) + '</td><td><b>' + dpc(a[2], a[3]) + '</b></td><td>' + dz(a[3]) + '</td><td class="sep"></td><td>' + dz(b[3]) + '</td><td><b>' + dpc(b[2], b[3]) + '</b></td><td>' + dz(b[1]) + '</td><td>' + dz(b[0]) + '</td></tr>';
+  };
+  return '<div class="dvm"><div class="hd">KARŞILAMADAN SAYI</div><table class="kr"><tr class="kn"><td colspan="4">' + esc(r.T[L].name) + '</td><td></td><td colspan="4">' + esc(r.T[Rt].name) + '</td></tr>' +
+    blk('Pozitif karşılamadan (# +) sonraki 1. atak', 'pos') + blk('Negatif karşılamadan (− !) sonraki 1. atak', 'neg') + blk('Defanstan sonraki atak (kontra)', 'dig') + '</table></div>';
 }
 function reportHTML(M) {
-  const other = M.side === '*' ? 'a' : '*';
-  return teamTable(M, M.side) + teamTable(M, other) +
-    '<div class="mut" style="margin:-4px 0 14px">Sayı = atak sayısı + blok sayısı + servis ası  •  Karşılama Poz % = (# + +) / Top, Mük % = # / Top  •  Atak Eff % = (Sayı − Hata − Blok) / Top</div>';
+  let r;
+  try { r = M.REP || (M.REP = dvReport(M.row.dvw)); } catch (e) { return '<div class="card">Rapor oluşturulamadı: ' + esc(e.message) + '</div>'; }
+  const ns = r.sets.length, L = M.side, Rt = L === '*' ? 'a' : '*';
+  const d = (r.date || '').split('/'), date = d.length === 3 ? d[1].padStart(2, '0') + '.' + d[0].padStart(2, '0') + '.' + d[2] : r.date;
+  const totMin = r.sets.reduce((a, s) => a + s.min, 0), tp = t => r.sets.reduce((a, s) => a + (parseInt(s.score.split('-')[t === '*' ? 0 : 1], 10) || 0), 0);
+  return '<div class="dvr" id="dvr"><div class="noprint" style="text-align:right;margin-bottom:8px"><button class="btn sm" data-act="printrep">Yazdır / PDF</button></div>' +
+    '<div class="dvh"><div class="dvl"><div class="lg">' + esc(r.league) + ' ' + esc(r.season) + '</div><div class="ph">' + esc(r.phase) + '</div><div class="ti">Maç Raporu</div>' +
+    '<table class="inf"><tr><td>Tarih</td><td><b>' + esc(date) + '</b></td><td>Şehir</td><td><b>' + esc(r.city || '–') + '</b></td></tr><tr><td>Saat</td><td><b>' + esc((r.time || '').slice(0, 5).replace('.', ':')) + '</b></td><td>Salon</td><td><b>' + esc(r.hall || '–') + '</b></td></tr>' +
+    (r.referees ? '<tr><td>Hakemler</td><td colspan="3"><b>' + esc(r.referees) + '</b></td></tr>' : '') + '</table></div>' +
+    '<div class="dvsc"><div class="tr"><span>' + esc(r.T['*'].name) + '</span><b>' + r.T['*'].sets + '</b></div><div class="tr"><span>' + esc(r.T.a.name) + '</span><b>' + r.T.a.sets + '</b></div>' +
+    '<table class="st"><tr><th>Set</th><th>Süre</th><th colspan="3">Ara skorlar (8 / 16 / 21)</th><th>Skor</th></tr>' +
+    r.sets.map((s, i) => '<tr><td>' + (i + 1) + '</td><td>' + s.min + ' dk</td>' + s.p.map(x => '<td>' + esc(x.replace('-', ' - ')) + '</td>').join('') + '<td><b>' + esc(s.score.replace('-', ' - ')) + '</b></td></tr>').join('') +
+    '<tr class="tt"><td></td><td>' + totMin + ' dk</td><td colspan="3"></td><td><b>' + tp('*') + ' - ' + tp('a') + '</b></td></tr></table></div></div>' +
+    repTeam(r, '*', M, ns) + repTeam(r, 'a', M, ns) +
+    '<div class="dvb">' + repSide(r, L) + repKor(r, M) + repSide(r, Rt) + '</div>' +
+    '<div class="lgd"><b>BP</b> break point (kendi servisimizde alınan sayı)  •  <b>SO</b> side-out (karşılamada alınan sayı)  •  <b>K-K</b> kazanılan − kaybedilen (sayı − servis/karşılama/atak hatası ve bloklanan atak)  •  ' +
+    '<b>Poz%</b> pozitif (# +)  •  <b>Mük%</b> mükemmel (#)  •  <span class="bx">n</span> ilk 6  <span class="bx st">n</span> ilk 6 pasör  <span class="sb"></span> sonradan girdi  •  set numarası daireli: o seti servisle başlayan takım' +
+    (r.stat ? '  •  İstatistikçi: ' + esc(r.stat) : '') + '</div></div>';
 }
 
 /* ---------- access + video (coach) ---------- */
@@ -910,6 +1099,7 @@ document.addEventListener('click', async e => {
     if (act === 'reload') { location.reload(); return; }
     if (act === 'forgot') { const f = $('fg'); if (f) f.style.display = f.style.display === 'block' ? 'none' : 'block'; return; }
     if (act === 'mypw') { myPasswordDialog(); return; }
+    if (act === 'printrep') { window.print(); return; }
     if (act === 'home') { location.hash = '#'; route(); return; }
     if (act === 'pickdvw') { $('fDvw').click(); return; }
     if (act === 'cancelnew') { NEW = null; $('main').firstElementChild.outerHTML = newMatchCard(); return; }
