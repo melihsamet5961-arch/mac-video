@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servis Karşılama Analizi</title>
+<style>
+:root{--navy:#1C2230;--red:#C8102E;--pink:#F7CDD4;--gbg:#F2F4F7;--txt:#374151;--mut:#6B7280;--lt:#C9CED6;--dk:#374151;--line:#E4E7EC;--zeb:#F7F8FA;--sel:#FBE7EA}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#E6E9EE;color:var(--txt);font-family:Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif}
+button{font-family:inherit}
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:9px 18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.brand{font-weight:700;letter-spacing:.05em;font-size:14px;margin-right:6px;white-space:nowrap}
+.brand i{display:inline-block;width:10px;height:10px;background:var(--red);margin-right:8px;vertical-align:0}
+.btn{font-size:13px;border:1px solid #4A5163;background:#2A3142;color:#fff;padding:7px 12px;border-radius:3px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#363E52}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.red:hover{background:#A50D26}
+.tl{font-size:11px;color:var(--lt);letter-spacing:.06em;font-weight:700}
+select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:3px;border:1px solid #4A5163;background:#fff;color:var(--navy);max-width:420px}
+.grow{flex:1}
+.matches{background:#fff;border-bottom:1px solid #D5D9E0;padding:8px 18px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12.5px}
+.matches .tl{color:var(--mut);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--gbg);padding:4px 5px 4px 7px;border-radius:3px;cursor:pointer;user-select:none}
+.chip input{margin:0;accent-color:var(--red)}
+.chip.off{opacity:.45;background:#fff}
+.chip b{color:var(--red)} .chip .sc{font-weight:700;color:var(--navy)} .chip .rc{color:var(--mut)}
+.chip .x{border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:16px;line-height:1;padding:0 3px}
+.chip .x:hover{color:var(--red)}
+.lnk{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:12px;padding:0 4px}
+/* ---------- page ---------- */
+.page{width:1180px;margin:18px auto 40px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14);padding:16px 22px 26px;font-size:13px}
+.hd{background:var(--navy);color:#fff;padding:12px 16px 10px}
+.hd .row{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.hd .t{font-size:2.15em;font-weight:700;letter-spacing:.02em}
+.hd .s{font-size:1.15em;color:var(--lt);margin-top:4px}
+.hd .r1{font-size:.8em;color:var(--lt);text-align:right}
+.hd .r2{font-size:.95em;font-weight:700;text-align:right;margin-top:6px}
+.stripe{height:5px;background:var(--red)}
+.vrow{display:flex;align-items:stretch;margin:12px 0 10px;height:2.5em}
+.vrow .vl{background:var(--navy);color:#fff;font-weight:700;font-size:.85em;display:flex;align-items:center;justify-content:center;width:12.6%;letter-spacing:.05em}
+.vrow .vs{border:2px solid var(--red);width:31%;display:flex;align-items:center}
+.vrow select{border:0;width:100%;height:100%;font-size:1.15em;font-weight:700;color:var(--red);background:#fff;max-width:none;cursor:pointer;padding:0 8px}
+.vrow .vt{display:none;font-size:1.15em;font-weight:700;color:var(--red);padding:0 10px}
+.vrow .vd{flex:1;display:flex;align-items:center;padding-left:14px;font-weight:700;color:var(--navy);font-size:.95em}
+.vrow .vh{display:flex;align-items:center;color:var(--mut);font-size:.82em}
+.cards{display:grid;grid-template-columns:3fr 3fr 3fr 3fr 4fr;gap:4px;margin-bottom:6px}
+.card{background:var(--gbg);text-align:center;padding:8px 6px 9px}
+.card .l{font-size:.75em;font-weight:700;color:var(--mut);letter-spacing:.03em}
+.card .v{font-size:2.6em;font-weight:700;line-height:1.15;margin:2px 0}
+.card .u{font-size:.72em;color:var(--mut)}
+.sec{display:flex;align-items:baseline;gap:.9em;font-size:1.1em;font-weight:700;color:var(--navy);border-bottom:2.5px solid var(--red);padding:16px 0 4px;margin-bottom:4px}
+.sec .no{color:var(--red);font-size:1.05em}
+.sec .su{font-weight:400;color:var(--mut);font-size:.82em}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{background:var(--navy);color:#fff;font-weight:700;font-size:.8em;height:2.1em;text-align:center;padding:0 2px;letter-spacing:.02em}
+.dk th{background:var(--dk)}
+th.g{height:1.5em;font-size:.72em}
+th.gr{background:var(--red);color:var(--pink)}
+th.gd{background:var(--dk);color:#fff}
+th.gn{background:var(--navy)}
+th.gt1{background:var(--red);color:#fff}
+th.gt2{background:var(--navy);color:#fff}
+td{height:1.95em;text-align:center;border-bottom:1px solid var(--line);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.lab{text-align:left;padding-left:.8em;font-weight:700;color:var(--navy)}
+td.lab.w{font-weight:400;color:var(--txt)}
+td.nm{text-align:left;padding-left:.8em;font-weight:700;color:var(--navy);font-size:.95em}
+td.fo{font-weight:700;color:var(--red);font-size:1.15em}
+td.n{font-weight:700;color:var(--navy);font-size:1.08em}
+td.nb{font-weight:700;color:var(--navy)}
+td.e{font-size:.95em}
+td.e span{color:var(--mut);font-size:.9em}
+td.b{font-weight:700}
+td.g{color:#15803D;background:#E8F5EC}
+td.y{color:#B45309;background:#FEF3C7}
+td.r{color:#C8102E;background:#FBE7EA}
+td.bar{padding:0 8px}
+td.bar i{display:block;height:.95em;background:var(--red)}
+tr.z td{background:var(--zeb)}
+tr.z td.g{background:#E8F5EC} tr.z td.y{background:#FEF3C7} tr.z td.r{background:#FBE7EA}
+tr.tot td{background:var(--gbg);font-weight:700;color:var(--navy)}
+tr.tot td.g{background:#E8F5EC} tr.tot td.y{background:#FEF3C7} tr.tot td.r{background:#FBE7EA}
+tr.st td{background:var(--gbg)}
+tr.st td.g{background:#E8F5EC} tr.st td.y{background:#FEF3C7} tr.st td.r{background:#FBE7EA}
+tr.pl{cursor:pointer}
+tr.pl:hover td{background:#EEF1F5}
+tr.pl.on td{background:var(--sel)}
+tr.pl.on td.g,tr.pl.on td.y,tr.pl.on td.r{outline:1px solid #fff;outline-offset:-1px}
+.note{font-size:.72em;color:var(--mut);margin-top:6px;line-height:1.55}
+.note b{color:var(--txt)}
+.ok{font-weight:700;color:var(--mut);font-size:.75em;margin-top:2px}
+.blk{margin-top:14px}
+.bt{display:flex;height:2.25em}
+.bt .a{background:var(--red);color:#fff;font-weight:700;font-size:1.3em;display:flex;align-items:center;justify-content:center;width:31.6%;white-space:nowrap;overflow:hidden}
+.bt .b{background:var(--navy);color:#fff;font-weight:700;font-size:.85em;display:flex;align-items:center;padding-left:1em;flex:1;white-space:nowrap;overflow:hidden}
+.gap{height:7px}
+/* ---------- empty / drop ---------- */
+.drop{border:2px dashed #B8BEC9;border-radius:6px;margin:26px 0 8px;padding:46px 20px;text-align:center;color:var(--mut);background:#FAFBFC}
+.drop .di{font-size:40px;color:var(--red);line-height:1}
+.drop .dt{font-size:20px;font-weight:700;color:var(--navy);margin:10px 0 4px}
+.drop .ds{margin:6px 0 14px}
+.drop .dn{font-size:12.5px;margin-top:18px;line-height:1.6}
+.drop .btn{font-size:14px;padding:9px 18px;margin:0 4px}
+.drop .btn:not(.red){background:var(--navy)}
+.msg{padding:40px 10px;text-align:center;color:var(--mut);font-size:15px}
+#over{position:fixed;inset:0;background:rgba(28,34,48,.82);color:#fff;display:none;align-items:center;justify-content:center;z-index:20;font-size:26px;font-weight:700;border:6px dashed var(--red)}
+#over.on{display:flex}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-left:5px solid var(--red);font-size:13.5px;box-shadow:0 3px 10px rgba(0,0,0,.3);display:none;z-index:30;max-width:80%}
+#toast.on{display:block}
+/* ---------- court ---------- */
+.seg{display:inline-flex;border:1px solid var(--navy);border-radius:3px;overflow:hidden;margin-left:auto;align-self:center}
+.seg button{border:0;background:#fff;color:var(--navy);font-size:.82em;font-weight:700;padding:4px 12px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.courts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.ct{border:1px solid var(--line)}
+.ct .h{background:var(--navy);color:#fff;font-weight:700;font-size:.82em;padding:5px 8px;display:flex;justify-content:space-between;gap:6px}
+.ct .h.on{background:var(--red)}
+.ct .h span{font-weight:400;color:var(--lt)}
+.ct .h.on span{color:var(--pink)}
+.ct svg{display:block;width:100%;height:auto}
+.ctxt{font-family:inherit}
+.legend{display:flex;gap:18px;align-items:center;font-size:.78em;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.legend .k{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px}
+/* ---------- trend ---------- */
+.trend svg{display:block;width:100%;height:auto;touch-action:none}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin-top:12px}
+.mini{border:1px solid var(--line)}
+.mini .h{background:var(--dk);color:#fff;font-weight:700;font-size:.82em;padding:5px 8px;display:flex;justify-content:space-between}
+.mini .h span{font-weight:400;color:var(--lt)}
+.lk{display:inline-flex;align-items:center;gap:6px;margin-right:16px}
+.lk svg{display:inline-block}
+#tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.16);padding:8px 10px;font-size:12.5px;color:var(--txt);display:none;z-index:40;min-width:150px}
+#tip .t1{font-weight:700;color:var(--navy);margin-bottom:2px}
+#tip .t2{color:var(--mut);font-size:11.5px;margin-bottom:5px}
+#tip .r{display:flex;align-items:center;gap:7px;margin-top:2px}
+#tip .r b{font-size:14px;color:var(--navy);min-width:42px}
+#tip .r i{display:inline-block;width:14px;height:3px;border-radius:2px}
+html.emb body{background:#fff}
+html.emb [data-act=files],html.emb [data-act=folder],html.emb [data-act=clear],html.emb .chip .x,html.emb #over,html.emb .matches{display:none!important}
+html.emb .toolbar{position:static}
+html.emb .page{margin:10px auto 20px;box-shadow:none}
+@media print{
+  .seg{display:none}
+  @page{size:A4 portrait;margin:7mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .toolbar,.matches,.noprint,#toast,#over,#tip{display:none!important}
+  .page{width:auto;margin:0;padding:0;box-shadow:none;font-size:8.6px}
+  .vrow select{display:none}
+  .vrow .vt{display:block}
+  .pb{break-before:page}
+  .blk,table,.cards{break-inside:avoid}
+  .sec{break-after:avoid}
+  tr.pl:hover td{background:inherit}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="brand"><i></i>KARŞILAMA ANALİZİ</div>
+  <button class="btn red" data-act="files">+ Maç ekle (.dvw)</button>
+  <button class="btn" data-act="folder">Klasör seç</button>
+  <span class="tl" style="margin-left:8px">TAKIM</span>
+  <select id="team"></select>
+  <span class="grow"></span>
+  <button class="btn" data-act="clear" title="Yüklenen tüm maçları kaldır">Temizle</button>
+  <button class="btn red" data-act="print">Yazdır / PDF</button>
+</div>
+<div class="matches" id="matches"></div>
+<div class="page" id="page"></div>
+<input type="file" id="fFiles" accept=".dvw" multiple hidden>
+<input type="file" id="fFolder" webkitdirectory directory multiple hidden>
+<div id="over">Bırak — .dvw dosyaları eklenecek</div>
+<div id="toast"></div>
+<div id="tip"></div>
+<script>
+/* Karşılama analizi motoru – .dvw okuma + Excel (KARSILAMA VERI / ZONE VERI) ile aynı alanlar */
+(function (root) {
+  'use strict';
+  var EVS = ['#', '+', '!', '-', '/', '='];
+  var ZEVS = ['#', '+', '-', '/', '='];
+  var TECHS = [['SAG', 'R'], ['SOL', 'L'], ['ORTA', 'M'], ['PARMAK', 'O'], ['DUSEREK', 'W']];
+  var COMBOS = ['Z1D', 'Z1P', 'Z1O', 'Z6', 'Z5D', 'Z5P', 'Z5O'];
+  var TECH_COMBOS = ['Z1D', 'Z1P', 'Z6', 'Z5D', 'Z5P'];
+
+  function clean(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
+
+  function parseDVW(text, fileName) {
+    var lines = text.split(/\r?\n/), sec = null, S = {};
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i], m = /^\[3([A-Z0-9\-]+)\]/.exec(ln);
+      if (m) { sec = m[1]; S[sec] = []; continue; }
+      if (sec && ln !== '') S[sec].push(ln);
+    }
+    if (!S.TEAMS || S.TEAMS.length < 2 || !S.SCOUT) throw new Error('DataVolley dosyası değil');
+    var mt = (S.MATCH && S.MATCH[0] || '').split(';');
+    var d = (mt[0] || '').split('/');           // MM/DD/YYYY
+    var iso = d.length === 3 ? d[2] + '-' + ('0' + d[0]).slice(-2) + '-' + ('0' + d[1]).slice(-2) : '';
+    function team(line) {
+      var f = line.split(';');
+      return { code: clean(f[0]), name: clean(f[1]), sets: parseInt(f[2], 10) || 0 };
+    }
+    function roster(rows) {
+      var r = {};
+      (rows || []).forEach(function (line) {
+        var f = line.split(';'), n = parseInt(f[1], 10);
+        if (isNaN(n)) return;
+        r[n] = { name: clean(clean(f[10]) + ' ' + clean(f[9])), libero: clean(f[12]) === 'L', role: parseInt(f[13], 10) || 0 };
+      });
+      return r;
+    }
+    var home = team(S.TEAMS[0]), away = team(S.TEAMS[1]);
+    // rec: [takım, forma, servis tipi, değerlendirme, servis zonu, karşılama zonu, teknik,
+    //       set, ev skoru, deplasman skoru (ralli öncesi), karşılayan takımın rotasyonu (pasör pozisyonu)]
+    var rec = [], setNo = 0, hs = 0, as = 0, sets = {};
+    S.SCOUT.forEach(function (line) {
+      var f = line.split(';'), code = f[0];
+      var sn = parseInt(f[8], 10);
+      if (sn && sn !== setNo) { setNo = sn; hs = 0; as = 0; }
+      var p = /^[*a]p(\d+):(\d+)/.exec(code);
+      if (p) { hs = parseInt(p[1], 10); as = parseInt(p[2], 10); sets[setNo] = [hs, as]; return; }
+      var m = /^([*a])(\d\d|\$\$)R(.)([#+!\-\/=])/.exec(code);
+      if (!m) return;
+      var rot = parseInt(m[1] === '*' ? f[9] : f[10], 10) || 0;
+      rec.push([m[1], m[2] === '$$' ? 0 : parseInt(m[2], 10), m[3], m[4],
+                code.charAt(9) || '~', code.charAt(10) || '~', code.charAt(12) || '~',
+                setNo, hs, as, rot]);
+    });
+    return {
+      id: [iso, mt[1] || '', home.code, away.code].join('|'),
+      file: fileName || '', date: iso, time: (mt[1] || '').replace(/\./g, ':').slice(0, 5),
+      league: clean(mt[3]), home: home, away: away,
+      players: { '*': roster(S['PLAYERS-H']), 'a': roster(S['PLAYERS-V']) },
+      sets: sets, v: 2,
+      rec: rec
+    };
+  }
+
+  // Excel KARSILAMA ZONE: servis 1 = {1,9}, 5 = {5,7}, 6 = {6}; karşılama Z1 = {1,9}, Z6 = {6,8}, Z5 = {5,7}
+  function combo(start, end) {
+    if (end === '6' || end === '8') return 'Z6';
+    var g = (start === '1' || start === '9') ? '1' : (start === '5' || start === '7') ? '5' : start === '6' ? '6' : null;
+    if (!g) return null;
+    if (end === '1' || end === '9') return { '1': 'Z1D', '5': 'Z1P', '6': 'Z1O' }[g];
+    if (end === '5' || end === '7') return { '5': 'Z5D', '1': 'Z5P', '6': 'Z5O' }[g];
+    return null;
+  }
+
+  // recs: [team, forma, type, eval, start, end, tech]  →  alan adı → değer (Excel ile aynı adlar)
+  function aggregate(recs) {
+    var F = Object.create(null);
+    function inc(k) { F[k] = (F[k] || 0) + 1; }
+    var techName = {}; TECHS.forEach(function (t) { techName[t[1]] = t[0]; });
+    recs.forEach(function (r) {
+      var type = r[2], ev = r[3], tech = r[6];
+      var J = type === 'Q', FL = type === 'H' || type === 'M';
+      var pos = ev === '#' || ev === '+', err = ev === '/' || ev === '=';
+      inc('TOT'); inc('R ' + ev);
+      if (J) { inc('JUMP'); inc('JUMP ' + ev); }
+      if (FL) { inc('FLOAT'); inc('FLOAT ' + ev); }
+      var p = techName[tech];
+      if (p) {
+        inc(p + ' TOT'); inc(p + ' ' + ev);
+        if (J) { inc(p + ' J'); if (pos) inc(p + ' J POS'); if (err) inc(p + ' J HATA'); }
+        if (FL) { inc(p + ' F'); if (pos) inc(p + ' F POS'); if (err) inc(p + ' F HATA'); }
+      }
+      // zone (T = tüm servisler, J = jump; F = T − J sayfada)
+      var ck = combo(r[4], r[5]);
+      var ss = J ? ['T', 'J'] : ['T'];
+      ss.forEach(function (s) {
+        inc(s + ' ALL TOT'); if (ev !== '!') inc(s + ' ALL ' + ev);
+        if (ck) {
+          inc(s + ' ' + ck + ' TOT'); if (ev !== '!') inc(s + ' ' + ck + ' ' + ev);
+          if (TECH_COMBOS.indexOf(ck) >= 0 && 'RLMOW'.indexOf(tech) >= 0 && tech !== '~') {
+            inc(s + ' ' + ck + ' ' + tech + ' N');
+            if (pos) inc(s + ' ' + ck + ' ' + tech + ' ' + ev);
+          }
+        }
+      });
+    });
+    return function (k) { return F[k] || 0; };
+  }
+
+  var api = { parseDVW: parseDVW, aggregate: aggregate, combo: combo,
+              EVS: EVS, ZEVS: ZEVS, TECHS: TECHS, COMBOS: COMBOS, TECH_COMBOS: TECH_COMBOS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KE = api;
+})(this);
+
+</script>
+<script>
+(function () {
+'use strict';
+var KEY = 'karsilama_analiz_v2';
+try { localStorage.removeItem('karsilama_analiz_v1'); } catch (e) {}
+var EMB = /[?&]gomulu=1/.test(location.search);
+if (EMB) document.documentElement.className = 'emb';
+var S = { matches: [], team: null, off: {}, view: 'T', court: 'T' };
+var POSC = '#C8102E', EFFC = '#2F6FB0';                 // grafik çizgileri (renk körlüğü kontrolünden geçti)
+var STC = { g: '#15803D', y: '#B45309', r: '#C8102E' };    // POS rozet renkleri
+var STB = { g: '#E8F5EC', y: '#FEF3C7', r: '#FBE7EA' };
+function band(x) { return x >= 0.55 ? 'g' : x >= 0.4 ? 'y' : 'r'; }
+var CH = [];                                               // grafik verileri (hover için)
+var EV = ['#', '+', '!', '-', '/', '='];
+var EVL = { '#': '#', '+': '+', '!': '!', '-': '−', '/': '/', '=': '=' };
+var TECHL = [['SAG', 'SAĞ TARAF (R)'], ['SOL', 'SOL TARAF (L)'], ['ORTA', 'ÜZERİNE (M)'], ['PARMAK', 'PARMAKLA (O)'], ['DUSEREK', 'DÜŞEREK (W)']];
+var TL = [['R', 'SAĞ (R)'], ['L', 'SOL (L)'], ['M', 'ÜZERİNE (M)'], ['O', 'PARMAK (O)'], ['W', 'DÜŞEREK (W)']];
+var ALL7 = ['Z1D', 'Z1P', 'Z1O', 'Z6', 'Z5D', 'Z5P', 'Z5O'];
+var ZDIR = [['TÜM ÇAPRAZ', 'T', ['Z1D', 'Z5D']], ['TÜM PARALEL', 'T', ['Z1P', 'Z5P', 'Z6']],
+  ['Z1 J  ÇAPRAZ 1→1', 'J', ['Z1D']], ['Z1 J  PARALEL 5→1', 'J', ['Z1P']],
+  ['Z1 F  ÇAPRAZ 1→1', 'F', ['Z1D']], ['Z1 F  PARALEL 5→1', 'F', ['Z1P']],
+  ['Z6 J  TÜMÜ', 'J', ['Z6']], ['Z6 F  TÜMÜ', 'F', ['Z6']],
+  ['Z5 J  ÇAPRAZ 5→5', 'J', ['Z5D']], ['Z5 J  PARALEL 1→5', 'J', ['Z5P']],
+  ['Z5 F  ÇAPRAZ 5→5', 'F', ['Z5D']], ['Z5 F  PARALEL 1→5', 'F', ['Z5P']]];
+var ZROWS = [['ZONE 1  (1 + 9)', ['Z1D', 'Z1P', 'Z1O']], ['ZONE 6  (6 + 8)', ['Z6']], ['ZONE 5  (5 + 7)', ['Z5D', 'Z5P', 'Z5O']],
+  ['DİĞER', 'OTHER'], ['TOPLAM', 'ALL']];
+var W = [9, 11.5, 10.8, 10.8, 10.8, 10.8, 10.8, 10.8, 10.8, 10.8, 10.8, 10.8, 9.6, 9.6, 9.6, 9.6];
+var WS = W.reduce(function (a, b) { return a + b; }, 0);
+var CG = '<colgroup>' + W.map(function (w) { return '<col style="width:' + (w / WS * 100).toFixed(3) + '%">'; }).join('') + '</colgroup>';
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function save() { try { if (EMB) localStorage.setItem(KEY + '_site', JSON.stringify({ view: S.view, court: S.court })); else localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function restore() {
+  if (EMB) { try { var q = JSON.parse(localStorage.getItem(KEY + '_site') || 'null'); if (q) { S.view = q.view || 'T'; S.court = q.court || 'T'; } } catch (e) {} return; }
+  try { var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && Array.isArray(s.matches)) { S.matches = s.matches; S.team = s.team; S.off = s.off || {}; S.view = s.view || 'T'; S.court = s.court || 'T'; } } catch (e) {}
+}
+var tt;
+function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'on'; clearTimeout(tt); tt = setTimeout(function () { el.className = ''; }, 4200); }
+function fd(iso) { var p = (iso || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : ''; }
+function fds(iso) { var p = (iso || '').split('-'); return p.length === 3 ? p[2] + '.' + p[1] : ''; }
+
+/* ---------- number formatting (Excel "0%") ---------- */
+function P(x) { var v = Math.round(Math.abs(x) * 100 + 1e-9); return (x < 0 && v ? '-' : '') + v + '%'; }
+function pc(n, d, cls) { return '<td class="' + (cls || '') + '">' + (d ? P(n / d) : '–') + '</td>'; }
+function bd(n, d, extra) {
+  if (!d) return '<td class="' + (extra || '') + '">–</td>';
+  var x = n / d; return '<td class="b ' + (x >= 0.55 ? 'g' : x >= 0.4 ? 'y' : 'r') + ' ' + (extra || '') + '">' + P(x) + '</td>';
+}
+function ec(n, t) { return '<td class="e">' + n + ' <span>(' + P(t ? n / t : 0) + ')</span></td>'; }
+function bar(n, d, span) { var x = d ? Math.max(0, Math.min(1, n / d)) : 0; return '<td class="bar" colspan="' + (span || 1) + '"><i style="width:' + (x * 100).toFixed(1) + '%"></i></td>'; }
+function th(labels) { return '<tr>' + labels.map(function (l) { return l === null ? '' : Array.isArray(l) ? '<th colspan="' + l[1] + '">' + l[0] + '</th>' : '<th>' + l + '</th>'; }).join('') + '</tr>'; }
+function sec(no, title, sub, cls, extra) { return '<div class="sec ' + (cls || '') + '"><span class="no">' + no + '</span><span>' + title + '</span>' + (sub ? '<span class="su">' + sub + '</span>' : '') + (extra || '') + '</div>'; }
+function isPos(r) { return r[3] === '#' || r[3] === '+'; }
+
+/* ---------- file loading ---------- */
+function decode(buf) { try { return new TextDecoder('windows-1254').decode(buf); } catch (e) { return new TextDecoder('iso-8859-1').decode(buf); } }
+function readFile(f) {
+  if (f.arrayBuffer) return f.arrayBuffer();
+  return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsArrayBuffer(f); });
+}
+function teams() {
+  var c = {};
+  S.matches.forEach(function (m) { [m.home.name, m.away.name].forEach(function (n) { c[n] = (c[n] || 0) + 1; }); });
+  return Object.keys(c).map(function (n) { return { name: n, n: c[n] }; }).sort(function (a, b) { return b.n - a.n || a.name.localeCompare(b.name); });
+}
+async function addFiles(list) {
+  var files = Array.prototype.filter.call(list, function (f) { return /\.dvw$/i.test(f.name); });
+  if (!files.length) { toast('.dvw dosyası bulunamadı'); return; }
+  var ok = 0, bad = [];
+  for (var i = 0; i < files.length; i++) {
+    try {
+      var m = KE.parseDVW(decode(await readFile(files[i])), files[i].name);
+      var k = S.matches.findIndex(function (x) { return x.id === m.id; });
+      if (k >= 0) S.matches[k] = m; else S.matches.push(m);
+      ok++;
+    } catch (e) { bad.push(files[i].name); }
+  }
+  S.matches.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  var ts = teams();
+  if (!S.team || !ts.some(function (t) { return t.name === S.team; })) S.team = ts.length ? ts[0].name : null;
+  save(); render();
+  toast(ok + ' maç yüklendi' + (bad.length ? '  •  okunamadı: ' + bad.join(', ') : ''));
+}
+async function dropFiles(dt) {
+  var entries = [];
+  if (dt.items) for (var i = 0; i < dt.items.length; i++) { var e = dt.items[i].webkitGetAsEntry && dt.items[i].webkitGetAsEntry(); if (e) entries.push(e); }
+  if (!entries.length) return Array.prototype.slice.call(dt.files);
+  var out = [];
+  async function walk(e) {
+    if (e.isFile) { out.push(await new Promise(function (res, rej) { e.file(res, rej); })); return; }
+    if (e.isDirectory) {
+      var rd = e.createReader(), batch;
+      do { batch = await new Promise(function (res, rej) { rd.readEntries(res, rej); }); for (var j = 0; j < batch.length; j++) await walk(batch[j]); } while (batch.length);
+    }
+  }
+  for (var k = 0; k < entries.length; k++) await walk(entries[k]);
+  return out;
+}
+
+/* ---------- data for the current selection ---------- */
+function teamMatches() {
+  return S.matches.filter(function (m) { return m.home.name === S.team || m.away.name === S.team; })
+    .map(function (m) { return { m: m, side: m.home.name === S.team ? '*' : 'a' }; });
+}
+function collect() {
+  var act = teamMatches().filter(function (x) { return !S.off[x.m.id]; });
+  var recs = [], names = {};
+  act.slice().sort(function (a, b) { return a.m.date < b.m.date ? -1 : 1; }).forEach(function (x) {
+    x.m.rec.forEach(function (r) { if (r[0] === x.side) recs.push(r); });
+    var ro = x.m.players[x.side] || {};
+    Object.keys(ro).forEach(function (n) { if (ro[n].name) names[n] = ro[n].name; });
+  });
+  var by = {};
+  recs.forEach(function (r) { if (r[1] > 0) (by[r[1]] = by[r[1]] || []).push(r); });
+  var players = Object.keys(by).map(function (f) { return { f: +f, name: names[f] || '', recs: by[f], g: KE.aggregate(by[f]) }; })
+    .sort(function (a, b) { return b.recs.length - a.recs.length || a.f - b.f; });
+  return { act: act, recs: recs, players: players };
+}
+
+/* ---------- zone helpers (same as Excel formulas) ---------- */
+function zv(g, s, cks, m) {
+  if (m === 'POS') return zv(g, s, cks, '#') + zv(g, s, cks, '+');
+  if (s === 'F') return zv(g, 'T', cks, m) - zv(g, 'J', cks, m);
+  if (cks === 'ALL') return g(s + ' ALL ' + m);
+  if (cks === 'OTHER') return g(s + ' ALL ' + m) - zv(g, s, ALL7, m);
+  return cks.reduce(function (a, ck) { return a + g(s + ' ' + ck + ' ' + m); }, 0);
+}
+function zt(g, s, cks, t, m) {
+  if (m === 'POS') return zt(g, s, cks, t, '#') + zt(g, s, cks, t, '+');
+  if (s === 'F') return zt(g, 'T', cks, t, m) - zt(g, 'J', cks, t, m);
+  return cks.reduce(function (a, ck) { return a + g(s + ' ' + ck + ' ' + t + ' ' + m); }, 0);
+}
+
+/* ---------- tables ---------- */
+function serveTable(g, dark) {
+  var h = '<table class="' + (dark ? 'dk' : '') + '">' + CG + th([['SERVİS TİPİ', 2], 'TOT', '#', '+', '!', '−', '/', '=', 'DMG %', 'POS %', 'EFF %', ['POZİTİF ORANI', 4]]);
+  [['TOPLAM', 'TOT', 'R '], ['JUMP (SMAÇ)', 'JUMP', 'JUMP '], ['FLOAT', 'FLOAT', 'FLOAT ']].forEach(function (r, i) {
+    var t = g(r[1]), p = r[2], pos = g(p + '#') + g(p + '+');
+    h += '<tr class="' + (i === 0 ? 'st' : '') + '"><td colspan="2" class="lab">' + r[0] + '</td><td class="n">' + t + '</td>';
+    EV.forEach(function (e) { h += ec(g(p + e), t); });
+    h += pc(g(p + '-') + g(p + '/') + g(p + '='), t) + bd(pos, t) + pc(pos - g(p + '/') - g(p + '='), t, 'nb') + bar(pos, t, 4) + '</tr>';
+  });
+  return h + '</table>';
+}
+function jfGroup(dark) {
+  return '<tr><th class="g ' + (dark ? 'gd' : 'gn') + '" colspan="10"></th><th class="g gr" colspan="3">JUMP (SMAÇ)</th><th class="g ' + (dark ? 'gd' : 'gd') + '" colspan="3">FLOAT</th></tr>';
+}
+function techTable(g, dark) {
+  var h = '<table class="' + (dark ? 'dk' : '') + '">' + CG + jfGroup(dark) +
+    th([['TEKNİK / YÖN', 2], 'TOT', 'PAY %', '# %', '+ %', '! %', 'DMG %', 'POS %', 'EFF %', 'ADET', 'POS %', 'EFF %', 'ADET', 'POS %', 'EFF %']);
+  function sum(sfx) { return TECHL.reduce(function (a, t) { return a + sfx.reduce(function (b, s) { return b + g(t[0] + ' ' + s); }, 0); }, 0); }
+  var D = sum(['TOT']);
+  TECHL.forEach(function (tq, i) {
+    var p = tq[0], t = g(p + ' TOT'), pos = g(p + ' #') + g(p + ' +'), J = g(p + ' J'), F = g(p + ' F');
+    h += '<tr class="' + (i % 2 ? 'z' : '') + '"><td colspan="2" class="lab">' + tq[1] + '</td><td class="n">' + t + '</td>' +
+      pc(t, D) + pc(g(p + ' #'), t) + pc(g(p + ' +'), t) + pc(g(p + ' !'), t) + pc(g(p + ' -') + g(p + ' /') + g(p + ' ='), t) +
+      bd(pos, t) + pc(pos - g(p + ' /') - g(p + ' ='), t, 'nb') +
+      '<td class="nb">' + J + '</td>' + bd(g(p + ' J POS'), J) + pc(g(p + ' J POS') - g(p + ' J HATA'), J) +
+      '<td class="nb">' + F + '</td>' + bd(g(p + ' F POS'), F) + pc(g(p + ' F POS') - g(p + ' F HATA'), F) + '</tr>';
+  });
+  var pos = sum(['#', '+']), J = sum(['J']), F = sum(['F']);
+  h += '<tr class="tot"><td colspan="2" class="lab" style="font-size:.9em">TOPLAM (KAYITLI)</td><td class="n">' + D + '</td><td>' + (D ? '100%' : '–') + '</td>' +
+    pc(sum(['#']), D) + pc(sum(['+']), D) + pc(sum(['!']), D) + pc(sum(['-', '/', '=']), D) + bd(pos, D) + pc(pos - sum(['/', '=']), D) +
+    '<td>' + J + '</td>' + bd(sum(['J POS']), J) + pc(sum(['J POS']) - sum(['J HATA']), J) +
+    '<td>' + F + '</td>' + bd(sum(['F POS']), F) + pc(sum(['F POS']) - sum(['F HATA']), F) + '</tr>';
+  return { html: h + '</table>', coded: D };
+}
+function zoneDistTable(g) {
+  var h = '<table>' + CG + jfGroup(false).replace('class="g gd" colspan="3">FLOAT', 'class="g gn" colspan="3">FLOAT') +
+    th([['ZONE', 2], 'TOT', 'PAY %', '# %', '+ %', '! %', 'DMG %', 'POS %', 'EFF %', 'ADET', 'POS %', 'EFF %', 'ADET', 'POS %', 'EFF %']);
+  var Dt = zv(g, 'T', 'ALL', 'TOT');
+  ZROWS.forEach(function (zr, i) {
+    var c = zr[1], z = function (s, m) { return zv(g, s, c, m); };
+    var D = z('T', 'TOT'), pos = z('T', 'POS'), J = z('J', 'TOT'), F = z('F', 'TOT');
+    h += '<tr class="' + (c === 'ALL' ? 'tot' : '') + '"><td colspan="2" class="lab">' + zr[0] + '</td><td class="n">' + D + '</td>' +
+      pc(D, Dt) + pc(z('T', '#'), D) + pc(pos - z('T', '#'), D) + pc(D - pos - z('T', '-') - z('T', '/') - z('T', '='), D) +
+      pc(z('T', '-') + z('T', '/') + z('T', '='), D) + bd(pos, D) + pc(pos - z('T', '/') - z('T', '='), D, 'nb') +
+      '<td class="nb">' + J + '</td>' + bd(z('J', 'POS'), J) + pc(z('J', 'POS') - z('J', '/') - z('J', '='), J) +
+      '<td class="nb">' + F + '</td>' + bd(z('F', 'POS'), F) + pc(z('F', 'POS') - z('F', '/') - z('F', '='), F) + '</tr>';
+  });
+  return h + '</table>';
+}
+function zoneDirTable(g, dark) {
+  var h = '<table class="' + (dark ? 'dk' : '') + '">' + CG + '<tr><th class="g gd" colspan="6"></th>' +
+    TL.map(function (t, i) { return '<th class="g ' + (i % 2 ? 'gt2' : 'gt1') + '" colspan="2">' + t[1] + '</th>'; }).join('') + '</tr>' +
+    th([['ZONE & YÖN', 2], 'TOT', 'POS %', 'DMG %', 'ERR %', 'ADET', 'POS %', 'ADET', 'POS %', 'ADET', 'POS %', 'ADET', 'POS %', 'ADET', 'POS %']);
+  ZDIR.forEach(function (zd, i) {
+    var s = zd[1], c = zd[2], D = zv(g, s, c, 'TOT');
+    var cls = i < 2 ? 'st' : ((i - 2) % 2 ? 'z' : '');
+    h += '<tr class="' + cls + '"><td colspan="2" class="lab' + (i < 2 ? '' : ' w') + '">' + zd[0] + '</td><td class="n">' + D + '</td>' +
+      bd(zv(g, s, c, 'POS'), D) + pc(zv(g, s, c, '-') + zv(g, s, c, '/') + zv(g, s, c, '='), D) + pc(zv(g, s, c, '='), D);
+    TL.forEach(function (t) { var n = zt(g, s, c, t[0], 'N'); h += '<td class="nb">' + n + '</td>' + bd(zt(g, s, c, t[0], 'POS'), n); });
+    h += '</tr>';
+  });
+  return h + '</table>';
+}
+
+/* ---------- değerlendirme tablosu (rotasyon, set, skor) ---------- */
+function evHead(first) { return th([[first, 2], 'TOT', '#', '+', '!', '−', '/', '=', 'DMG %', 'POS %', 'EFF %', ['POZİTİF ORANI', 4]]); }
+function grpRow(text) { return '<tr><th colspan="16" class="g gd" style="text-align:left;padding-left:.9em">' + text + '</th></tr>'; }
+function evRow(label, rs, cls) {
+  var g = KE.aggregate(rs), t = g('TOT'), pos = g('R #') + g('R +');
+  var h = '<tr class="' + (cls || '') + '"><td colspan="2" class="lab">' + label + '</td><td class="n">' + t + '</td>';
+  if (!t) return h + '<td colspan="13" style="color:var(--mut);font-size:.9em">karşılama yok</td></tr>';
+  EV.forEach(function (e) { h += ec(g('R ' + e), t); });
+  return h + pc(g('R -') + g('R /') + g('R ='), t) + bd(pos, t) + pc(pos - g('R /') - g('R ='), t, 'nb') + bar(pos, t, 4) + '</tr>';
+}
+function rotTable(recs) {
+  var h = '<table>' + CG + evHead('ROTASYON');
+  [1, 2, 3, 4, 5, 6].forEach(function (p) {
+    h += evRow('P' + p + '&nbsp;&nbsp;<span style="font-weight:400;color:var(--mut);font-size:.85em">pasör ' + p + '. bölgede</span>',
+      recs.filter(function (r) { return r[10] === p; }), p % 2 === 0 ? 'z' : '');
+  });
+  return h + evRow('TOPLAM', recs, 'tot') + '</table>';
+}
+function phase(r) { var mx = Math.max(r[8], r[9]), c = r[7] === 5 ? [5, 10] : [10, 20]; return mx >= c[1] ? 2 : mx >= c[0] ? 1 : 0; }
+function setTable(recs) {
+  var h = '<table>' + CG + evHead('SET / SKOR') + grpRow('SETLERE GÖRE');
+  var ms = recs.reduce(function (a, r) { return Math.max(a, r[7] || 0); }, 0);
+  for (var s = 1; s <= Math.max(3, ms); s++) {
+    h += evRow(s + '. SET', recs.filter(function (r) { return r[7] === s; }), s % 2 === 0 ? 'z' : '');
+  }
+  h += grpRow('SKOR DURUMUNA GÖRE');
+  [['0 – 9', 0, ''], ['10 – 19', 1, 'z'], ['20 +&nbsp;&nbsp;<span style="color:var(--red)">KRİTİK</span>', 2, 'st']].forEach(function (k) {
+    h += evRow(k[0], recs.filter(function (r) { return phase(r) === k[1]; }), k[2]);
+  });
+  return h + evRow('TOPLAM', recs, 'tot') + '</table>';
+}
+
+/* ---------- saha çizimi ---------- */
+var ZPOS = { '4': [0, 0], '3': [1, 0], '2': [2, 0], '7': [0, 1], '8': [1, 1], '9': [2, 1], '5': [0, 2], '6': [1, 2], '1': [2, 2] };
+var SX = { '1': 50, '6': 150, '5': 250 };      // rakibin servis bölgesi: onun sağı (1) bizim solumuzda
+function sgrp(s) { return (s === '1' || s === '9') ? '1' : (s === '5' || s === '7') ? '5' : s === '6' ? '6' : null; }
+var CID = 0;
+function courtSVG(rs, key) {
+  var X0 = 15, Y0 = 72, C = 90, id = 'cm' + (CID++);
+  var sub = key ? rs.filter(function (r) { return sgrp(r[4]) === key; }) : rs;
+  var cells = {}, maxc = 0, nz = 0;
+  sub.forEach(function (r) {
+    if (!ZPOS[r[5]]) { nz++; return; }
+    var c = cells[r[5]] = cells[r[5]] || { n: 0, p: 0 }; c.n++; if (isPos(r)) c.p++;
+  });
+  Object.keys(cells).forEach(function (z) { maxc = Math.max(maxc, cells[z].n); });
+  var s = '<svg viewBox="0 0 300 372" role="img"><defs>' + ['g', 'y', 'r'].map(function (b) {
+    return '<marker id="' + id + b + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + STC[b] + '"/></marker>';
+  }).join('') + '</defs>';
+  ['1', '6', '5'].forEach(function (g) {
+    var on = !key || key === g, rg = rs.filter(function (r) { return sgrp(r[4]) === g; }), n = rg.length, p = rg.filter(isPos).length;
+    s += '<circle cx="' + SX[g] + '" cy="20" r="12" fill="' + (on ? (key ? '#C8102E' : '#1C2230') : '#fff') + '" stroke="' + (on ? '#fff' : '#C9CED6') + '" stroke-width="1.5"/>' +
+      '<text x="' + SX[g] + '" y="24.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + (on ? '#fff' : '#A0A7B2') + '">' + g + '</text>';
+    if (!key) s += '<text x="' + SX[g] + '" y="47" text-anchor="middle" font-size="10.5" fill="#374151">' + n + ' karş.' + (n ? '  •  ' + P(p / n) : '') + '</text>';
+  });
+  s += '<rect x="8" y="58" width="284" height="4" fill="#1C2230"/>';
+  var txt = '', arr = '';
+  Object.keys(ZPOS).forEach(function (z) {
+    var x = X0 + ZPOS[z][0] * C, y = Y0 + ZPOS[z][1] * C, cx = x + C / 2, cy = y + C / 2, c = cells[z];
+    s += '<rect x="' + x + '" y="' + y + '" width="' + C + '" height="' + C + '" fill="' + (c ? 'rgba(200,16,46,' + (0.06 + 0.42 * c.n / maxc).toFixed(3) + ')' : '#fff') + '" stroke="#D5D9E0"/>';
+    txt += '<g><title>Zone ' + z + ': ' + (c ? c.n + ' karşılama • POS ' + P(c.p / c.n) : 'karşılama yok') + '</title>' +
+      '<text x="' + (x + 6) + '" y="' + (y + 13) + '" font-size="9.5" fill="#6B7280">' + z + '</text>';
+    if (c) {
+      var b = band(c.p / c.n);
+      txt += '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="20" font-weight="700" fill="#1C2230" stroke="#fff" stroke-width="3" paint-order="stroke">' + c.n + '</text>' +
+        '<rect x="' + (cx - 20) + '" y="' + (cy + 10) + '" width="40" height="16" rx="3" fill="' + STB[b] + '"/>' +
+        '<text x="' + cx + '" y="' + (cy + 22) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + STC[b] + '">' + P(c.p / c.n) + '</text>';
+      if (key) arr += '<line x1="' + SX[key] + '" y1="34" x2="' + cx + '" y2="' + (cy - 22) + '" stroke="' + STC[b] + '" stroke-width="' + (1.5 + 5 * c.n / maxc).toFixed(2) +
+        '" stroke-linecap="round" opacity=".8" marker-end="url(#' + id + b + ')"/>';
+    }
+    txt += '</g>';
+  });
+  s += '<rect x="' + X0 + '" y="' + Y0 + '" width="' + 3 * C + '" height="' + 3 * C + '" fill="none" stroke="#8A93A1" stroke-width="1.5"/>' +
+    '<line x1="' + X0 + '" y1="' + (Y0 + C) + '" x2="' + (X0 + 3 * C) + '" y2="' + (Y0 + C) + '" stroke="#8A93A1" stroke-width="1.5"/>';
+  s += arr + txt;
+  if (nz) s += '<text x="150" y="362" text-anchor="middle" font-size="9.5" fill="#6B7280">karşılama zonu kodlanmamış: ' + nz + '</text>';
+  return s + '</svg>';
+}
+function courtSection(recs) {
+  var typ = S.court;
+  var rs = recs.filter(function (r) { return typ === 'T' || (typ === 'J' ? r[2] === 'Q' : r[2] !== 'Q'); });
+  var h = '<div class="courts">';
+  [['TÜM SERVİSLER', null], ["1'DEN SERVİS (1+9)", '1'], ["6'DAN SERVİS", '6'], ["5'TEN SERVİS (5+7)", '5']].forEach(function (k) {
+    var sub = k[1] ? rs.filter(function (r) { return sgrp(r[4]) === k[1]; }) : rs, n = sub.length, p = sub.filter(isPos).length;
+    h += '<div class="ct"><div class="h' + (k[1] ? ' on' : '') + '">' + k[0] + '<span>' + n + ' karş.' + (n ? ' • POS ' + P(p / n) : '') + '</span></div>' + courtSVG(rs, k[1]) + '</div>';
+  });
+  return h + '</div><div class="note">Üstte rakibin servis attığı bölge (rakibin 1. bölgesi bizim solumuzda), altta bizim karşıladığımız 9 zone.   •   ' +
+    'Hücre: karşılama sayısı ve POS %; renk koyulaştıkça o zone\'a daha çok servis gelmiş.   •   Ok kalınlığı = adet, ok rengi = POS % (yeşil ≥ %55, sarı %40–54, kırmızı &lt; %40).   •   Float = jump dışındaki servisler (zone tablolarıyla aynı).</div>';
+}
+
+/* ---------- maç maç gelişim ---------- */
+function oppShort(n) { var w = (n || '').split(' ')[0]; return w.length > 11 ? w.slice(0, 10) + '.' : w; }
+function trendPts(c, forma) {
+  return c.act.slice().sort(function (a, b) { return a.m.date < b.m.date ? -1 : a.m.date > b.m.date ? 1 : 0; }).map(function (x) {
+    var op = x.side === '*' ? x.m.away : x.m.home, me = x.side === '*' ? x.m.home : x.m.away;
+    var rs = x.m.rec.filter(function (r) { return r[0] === x.side && (forma == null || r[1] === forma); });
+    var g = KE.aggregate(rs), n = g('TOT'), p = g('R #') + g('R +');
+    return { d: fds(x.m.date), dd: fd(x.m.date), op: oppShort(op.name), opf: op.name, sc: me.sets + '–' + op.sets, n: n,
+             pos: n ? p / n : null, eff: n ? (p - g('R /') - g('R =')) / n : null };
+  });
+}
+function trendSVG(pts, big) {
+  var W = big ? 1136 : 370, H = big ? 330 : 214, L = big ? 52 : 42, R = big ? 16 : 10, T = 12, B = big ? 92 : 56;
+  var pw = W - L - R, ph = H - T - B, n = pts.length, bw = pw / Math.max(1, n);
+  var effs = pts.filter(function (p) { return p.eff != null; }).map(function (p) { return p.eff; });
+  var lo = Math.min(0, Math.floor(Math.min.apply(null, effs.concat([0])) * 5 + 1e-9) / 5), hi = 1;
+  function y(v) { return T + (hi - v) / (hi - lo) * ph; }
+  function x(i) { return L + (i + 0.5) * bw; }
+  var fs = big ? 11 : 10, s = '<svg viewBox="0 0 ' + W + ' ' + H + '" data-ch="' + CH.length + '" role="img">';
+  for (var k = Math.round(lo * 5); k <= 5; k++) {
+    var v = k / 5, yy = y(v).toFixed(1);
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (k === 0 ? '#A0A7B2' : '#E4E7EC') + '" stroke-width="1"/>' +
+      '<text x="' + (L - 7) + '" y="' + (+yy + 3.5) + '" text-anchor="end" font-size="' + fs + '" fill="#6B7280">' + (k * 20) + '%</text>';
+  }
+  function path(key) {
+    var d = '', pen = false;
+    pts.forEach(function (p, i) { if (p[key] == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p[key]).toFixed(1) + ' '; pen = true; });
+    return d;
+  }
+  s += '<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '" stroke="#A0A7B2" stroke-width="1" visibility="hidden"/>';
+  s += '<path d="' + path('eff') + '" fill="none" stroke="' + EFFC + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  s += '<path d="' + path('pos') + '" fill="none" stroke="' + POSC + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(function (p, i) {
+    if (p.eff != null) s += '<rect x="' + (x(i) - 4.5).toFixed(1) + '" y="' + (y(p.eff) - 4.5).toFixed(1) + '" width="9" height="9" fill="' + EFFC + '" stroke="#fff" stroke-width="2"/>';
+    if (p.pos != null) s += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.pos).toFixed(1) + '" r="5" fill="' + POSC + '" stroke="#fff" stroke-width="2"/>';
+  });
+  var skip = Math.max(1, Math.ceil((big ? 64 : 34) / bw)), yb = T + ph + 16;
+  pts.forEach(function (p, i) {
+    if (i % skip) return;
+    s += '<text x="' + x(i).toFixed(1) + '" y="' + yb + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="#1C2230">' + p.d + '</text>';
+    if (big) s += '<text x="' + x(i).toFixed(1) + '" y="' + (yb + 14) + '" text-anchor="middle" font-size="10.5" fill="#374151">' + esc(p.op) + '  ' + p.sc + '</text>' +
+      '<text x="' + x(i).toFixed(1) + '" y="' + (yb + 27) + '" text-anchor="middle" font-size="10" fill="#6B7280">' + p.n + ' karş.</text>';
+  });
+  if (bw >= 26) {
+    var ys = big ? yb + 50 : yb + 18;
+    s += '<line x1="4" x2="' + (W - R) + '" y1="' + (ys - 13) + '" y2="' + (ys - 13) + '" stroke="#E4E7EC"/>';
+    s += '<circle cx="9" cy="' + (ys - 4) + '" r="4" fill="' + POSC + '"/><text x="17" y="' + ys + '" font-size="' + fs + '" font-weight="700" fill="#374151">POS</text>';
+    s += '<rect x="5" y="' + (ys + 12) + '" width="8" height="8" fill="' + EFFC + '"/><text x="17" y="' + (ys + 20) + '" font-size="' + fs + '" font-weight="700" fill="#374151">EFF</text>';
+    pts.forEach(function (p, i) {
+      s += '<text x="' + x(i).toFixed(1) + '" y="' + ys + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="#1C2230">' + (p.pos == null ? '–' : P(p.pos)) + '</text>' +
+        '<text x="' + x(i).toFixed(1) + '" y="' + (ys + 20) + '" text-anchor="middle" font-size="' + fs + '" fill="#374151">' + (p.eff == null ? '–' : P(p.eff)) + '</text>';
+    });
+  }
+  CH.push({ pts: pts, L: L, bw: bw, n: n, W: W });
+  return s + '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/></svg>';
+}
+function trendSection(c, cur) {
+  var key = function (shape, col) {
+    return '<svg width="26" height="12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="' + col + '" stroke-width="2"/>' +
+      (shape === 'c' ? '<circle cx="13" cy="6" r="4.5" fill="' + col + '" stroke="#fff" stroke-width="1.5"/>' : '<rect x="8.5" y="1.5" width="9" height="9" fill="' + col + '" stroke="#fff" stroke-width="1.5"/>') + '</svg>';
+  };
+  var h = '<div class="legend"><span class="lk">' + key('c', POSC) + 'POS %  (# + +) / TOT</span><span class="lk">' + key('s', EFFC) + 'EFF %  (# + + − / − =) / TOT</span>' +
+    '<span class="noprint">•  grafiğin üzerine gelince maç detayı görünür</span></div>';
+  h += '<div class="trend">' + trendSVG(trendPts(c, cur ? cur.f : null), true) + '</div>';
+  if (!cur) {
+    var ps = c.players.filter(function (p) { return p.recs.length >= 10; });
+    if (ps.length) {
+      h += '<div class="minis">' + ps.map(function (p) {
+        return '<div class="mini"><div class="h">#' + p.f + '&nbsp;&nbsp;' + esc(p.name) + '<span>' + p.recs.length + ' karş.</span></div><div class="trend">' + trendSVG(trendPts(c, p.f), false) + '</div></div>';
+      }).join('') + '</div><div class="note">Küçük grafikler: toplamda 10 ve üzeri karşılaması olan oyuncular. O maçta karşılaması olmayan oyuncuda nokta yok (–).</div>';
+    }
+  }
+  return h;
+}
+
+/* ---------- render ---------- */
+function renderBars(c) {
+  var ts = teams(), sel = $('team');
+  sel.innerHTML = ts.length ? ts.map(function (t) { return '<option' + (t.name === S.team ? ' selected' : '') + ' value="' + esc(t.name) + '">' + esc(t.name) + '  (' + t.n + ' maç)</option>'; }).join('')
+    : '<option>— önce maç yükle —</option>';
+  sel.disabled = !ts.length;
+  var tm = teamMatches(), mb = $('matches');
+  if (!tm.length) { mb.style.display = 'none'; return; }
+  mb.style.display = '';
+  var on = tm.filter(function (x) { return !S.off[x.m.id]; }).length;
+  mb.innerHTML = '<span class="tl">MAÇLAR ' + on + '/' + tm.length + '</span>' + tm.map(function (x) {
+    var m = x.m, me = x.side === '*' ? m.home : m.away, op = x.side === '*' ? m.away : m.home;
+    var n = m.rec.filter(function (r) { return r[0] === x.side; }).length, off = !!S.off[m.id];
+    return '<label class="chip' + (off ? ' off' : '') + '" title="' + esc(m.file) + '"><input type="checkbox" data-id="' + esc(m.id) + '"' + (off ? '' : ' checked') + '>' +
+      '<b>' + fds(m.date) + '</b>' + esc(op.name) + ' <span class="sc">' + me.sets + '–' + op.sets + '</span><span class="rc">' + n + ' karş.</span>' +
+      '<button class="x" data-rm="' + esc(m.id) + '" title="Maçı kaldır">×</button></label>';
+  }).join('') + '<button class="lnk" data-act="all">tümü</button><button class="lnk" data-act="none">hiçbiri</button>';
+}
+
+function render() {
+  CH = []; CID = 0; hideTip();
+  var c = collect();
+  renderBars(c);
+  var pg = $('page');
+  if (!S.matches.length && EMB) { pg.innerHTML = header(null, null) + '<div class="msg">Maçlar yükleniyor…</div>'; return; }
+  if (!S.matches.length) {
+    pg.innerHTML = header(null, null) + '<div class="drop"><div class="di">⬇</div><div class="dt">DataVolley maç dosyalarını (.dvw) buraya sürükle</div>' +
+      '<div class="ds">ya da</div><button class="btn red" data-act="files">Dosya seç</button><button class="btn" data-act="folder">Klasör seç</button>' +
+      '<div class="dn">Birden fazla maç birlikte seçilebilir. Dosyalar hiçbir yere gönderilmez; analiz bu sayfanın içinde yapılır.<br>' +
+      'Yüklenen maçlar bu bilgisayarda hatırlanır, sayfayı bir dahaki açışında tekrar yüklemen gerekmez.</div></div>';
+    document.title = 'Servis Karşılama Analizi';
+    return;
+  }
+  if (!c.recs.length) { pg.innerHTML = header(c, null) + '<div class="msg">Seçili maçlarda bu takımın karşılaması yok. Üstten maç seç.</div>'; return; }
+  if (S.view !== 'T' && !c.players.some(function (p) { return String(p.f) === S.view; })) S.view = 'T';
+  var gT = KE.aggregate(c.recs);
+  var cur = S.view === 'T' ? null : c.players.filter(function (p) { return String(p.f) === S.view; })[0];
+  var g = cur ? cur.g : gT;
+  var vlab = cur ? '#' + cur.f + (cur.name ? '  ' + cur.name : '') : 'Takım geneli';
+  var h = header(c, cur);
+
+  // view selector
+  h += '<div class="vrow"><div class="vl">GÖRÜNÜM</div><div class="vs"><select id="view"><option value="T">TAKIM</option>' +
+    c.players.map(function (p) { return '<option value="' + p.f + '"' + (String(p.f) === S.view ? ' selected' : '') + '>#' + p.f + '   ' + esc(p.name) + '   (' + p.recs.length + ')</option>'; }).join('') +
+    '</select><span class="vt">' + (cur ? '#' + cur.f + '  ' + esc(cur.name) : 'TAKIM') + '</span></div>' +
+    '<div class="vd">' + (cur ? 'bireysel detay: kartlar ve bölüm 2–5' : 'takım geneli: tüm karşılayan oyuncular') + '</div>' +
+    '<div class="vh noprint">▼ listeden TAKIM ya da oyuncu seç  •  sıralamada satıra tıkla</div></div>';
+
+  // KPI cards
+  var tot = g('TOT'), pos = g('R #') + g('R +');
+  h += '<div class="cards">' +
+    card('TOPLAM KARŞILAMA', tot, 'var(--navy)', 'Jump: ' + g('JUMP') + '   •   Float: ' + g('FLOAT')) +
+    card('MÜKEMMEL (#)', tot ? P(g('R #') / tot) : '–', '#15803D', '# : ' + g('R #') + '   •   + : ' + g('R +')) +
+    card('POZİTİF (# +)', tot ? P(pos / tot) : '–', 'var(--navy)', '! : ' + g('R !') + '  (' + P(tot ? g('R !') / tot : 0) + ')') +
+    card('VERİMLİLİK (EFF)', tot ? P((pos - g('R /') - g('R =')) / tot) : '–', 'var(--navy)', '(# + + − / − =) / TOT') +
+    card('HASAR (− / =)', tot ? P((g('R -') + g('R /') + g('R =')) / tot) : '–', 'var(--red)', '− : ' + g('R -') + '   •   / : ' + g('R /') + '   •   = : ' + g('R =')) +
+    '</div>';
+
+  // 1 ranking
+  h += sec('1', 'OYUNCU SIRALAMASI', '•  Takım geneli, karşılama sayısına göre');
+  h += '<table>' + CG + th(['FORMA', ['OYUNCU', 2], 'TOT', 'JMP', 'FLT', '#', '+', '!', '−', '/', '=', 'DMG %', 'POS %', 'EFF %', 'ORAN']);
+  c.players.forEach(function (p, i) {
+    var q = p.g, t = q('TOT'), ps = q('R #') + q('R +');
+    h += '<tr class="pl' + (i % 2 ? ' z' : '') + (String(p.f) === S.view ? ' on' : '') + '" data-f="' + p.f + '"><td class="fo">' + p.f + '</td><td colspan="2" class="nm">' + esc(p.name) + '</td>' +
+      '<td class="n">' + t + '</td><td>' + q('JUMP') + '</td><td>' + q('FLOAT') + '</td>';
+    EV.forEach(function (e) { h += ec(q('R ' + e), t); });
+    h += pc(q('R -') + q('R /') + q('R ='), t) + bd(ps, t) + pc(ps - q('R /') - q('R ='), t, 'nb') + bar(ps, t) + '</tr>';
+  });
+  var T = gT('TOT'), tp = gT('R #') + gT('R +');
+  h += '<tr class="tot"><td colspan="3">TOPLAM</td><td class="n">' + T + '</td><td>' + gT('JUMP') + '</td><td>' + gT('FLOAT') + '</td>';
+  EV.forEach(function (e) { h += '<td class="e">' + gT('R ' + e) + ' <span>(' + P(T ? gT('R ' + e) / T : 0) + ')</span></td>'; });
+  h += pc(gT('R -') + gT('R /') + gT('R ='), T) + bd(tp, T) + pc(tp - gT('R /') - gT('R ='), T) + bar(tp, T) + '</tr></table>';
+
+  // 2 serve type
+  h += sec('2', 'SERVİS TİPİNE GÖRE', '•  ' + esc(vlab)) + serveTable(g, false);
+  // 3 technique
+  var tq = techTable(g, false);
+  h += sec('3', 'KARŞILAMA TEKNİĞİ & YÖN (R / L / M / O / W)', '•  ' + esc(vlab)) + tq.html;
+  h += '<div class="note">POS % = (# + +) / TOT   •   EFF % = (# + + − / − =) / TOT   •   DMG % = (− + / + =) / TOT   •   PAY % = teknik / teknik kayıtlı toplam<br>' +
+    'POS % rengi: <b style="color:#15803D">yeşil ≥ %55</b>   •   <b style="color:#B45309">sarı %40–54</b>   •   <b style="color:#C8102E">kırmızı &lt; %40</b>   •   Jump = Q, Float = H + M servis tipi   •   ' +
+    'Teknik kodu girilmemiş karşılama: <b>' + Math.max(0, g('TOT') - tq.coded) + '</b></div>';
+
+  // 4 zone distribution
+  h += sec('4', 'ZONE DAĞILIMI (Z1 / Z6 / Z5)', '•  ' + esc(vlab), 'pb') + zoneDistTable(g);
+  // 5 zone direction
+  h += sec('5', 'ZONE 1 / 6 / 5  —  ÇAPRAZ (DİAGONAL) • PARALEL', '•  ' + esc(vlab)) + zoneDirTable(g, false);
+  h += '<div class="note">Servis: 9 = 1, 7 = 5   •   Karşılama: Z1 = 1+9, Z6 = 6+8, Z5 = 5+7   •   Çapraz: 1→1, 5→5   •   Paralel: 5→1, 1→5 + Zone 6\'nın tamamı (PDF gibi)   •   ' +
+    '6→1/5 yalnızca zone toplamlarında   •   F = tümü − jump   •   ERR % = (=) / TOT</div>';
+
+  var sr = cur ? cur.recs : c.recs;
+  // 6 court
+  var ctl = '<span class="seg">' + [['T', 'TÜMÜ'], ['J', 'JUMP'], ['F', 'FLOAT']].map(function (o) {
+    return '<button data-court="' + o[0] + '"' + (S.court === o[0] ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</span>';
+  h += sec('6', 'SAHA ÇİZİMİ  —  SERVİS YÖNÜ', '•  ' + esc(vlab) + '   •   ' + { T: 'tüm servisler', J: 'jump servis', F: 'float servis' }[S.court], 'pb', ctl) + courtSection(sr);
+  // 7 rotation
+  h += sec('7', 'ROTASYONA GÖRE (P1 – P6)', '•  ' + esc(vlab) + '   •   karşılayan takımın rotasyonu') + rotTable(sr);
+  // 8 set & score
+  h += sec('8', 'SET VE SKOR DURUMUNA GÖRE', '•  ' + esc(vlab)) + setTable(sr) +
+    '<div class="note">Skor = ralli başlamadan önceki skor; iki takımdan yüksek olanına bakılır (ör. 18–20 → 20 +).   •   5. sette: 0–4 / 5–9 / 10 +</div>';
+  // 9 trend
+  h += sec('9', 'MAÇ MAÇ GELİŞİM', '•  ' + esc(vlab), 'pb') + trendSection(c, cur);
+
+  // 10 player blocks
+  h += sec('10', 'OYUNCU BAZLI', '•  SERVİS TİPİ + TEKNİK & YÖN + ZONE   •   karşılama sayısına göre, ' + c.players.length + ' oyuncu', 'pb');
+  c.players.forEach(function (p, i) {
+    var q = p.g, t = q('TOT'), ps = q('R #') + q('R +');
+    h += '<div class="blk' + (i > 0 && i % 2 === 0 ? ' pb' : '') + '"><div class="bt"><div class="a">#' + p.f + '&nbsp;&nbsp;&nbsp;' + esc(p.name) + '</div><div class="b">' +
+      t + ' karşılama   •   POS ' + P(ps / t) + '   •   EFF ' + P((ps - q('R /') - q('R =')) / t) + '   •   DMG ' + P((q('R -') + q('R /') + q('R =')) / t) +
+      '   •   Jump ' + q('JUMP') + '   •   Float ' + q('FLOAT') + '</div></div>' +
+      serveTable(q, true) + '<div class="gap"></div>' + techTable(q, true).html + '<div class="gap"></div>' + zoneDirTable(q, true) + '</div>';
+  });
+  pg.innerHTML = h;
+  document.title = 'Karşılama Analizi – ' + S.team + ' – ' + vlab;
+}
+function card(l, v, col, u) { return '<div class="card"><div class="l">' + l + '</div><div class="v" style="color:' + col + '">' + v + '</div><div class="u">' + esc(u) + '</div></div>'; }
+function header(c, cur) {
+  var sub = '', right = '';
+  if (c) {
+    var ds = c.act.map(function (x) { return x.m.date; }).sort();
+    sub = esc(S.team || '') + (ds.length ? '   •   ' + ds.length + ' maç   •   ' + fd(ds[0]) + (ds.length > 1 ? ' – ' + fd(ds[ds.length - 1]) : '') : '');
+    right = 'Aktif oyuncu: ' + c.players.length;
+  }
+  return '<div class="hd"><div class="row"><div class="t">SERVİS KARŞILAMA ANALİZİ</div><div class="r1">DataVolley  •  .dvw karşılama analizi</div></div>' +
+    '<div class="row"><div class="s">' + (sub || 'Maç dosyası yüklenmedi') + '</div><div class="r2">' + right + '</div></div></div><div class="stripe"></div>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', function (e) {
+  var t = e.target, a = t.closest('[data-act]');
+  var rm = t.closest('[data-rm]');
+  if (rm) {
+    e.preventDefault();
+    S.matches = S.matches.filter(function (m) { return m.id !== rm.getAttribute('data-rm'); });
+    delete S.off[rm.getAttribute('data-rm')];
+    var ts = teams(); if (!ts.some(function (x) { return x.name === S.team; })) S.team = ts.length ? ts[0].name : null;
+    save(); render(); return;
+  }
+  if (a) {
+    var act = a.getAttribute('data-act');
+    if (act === 'files') $('fFiles').click();
+    else if (act === 'folder') $('fFolder').click();
+    else if (act === 'print') window.print();
+    else if (act === 'clear') { if (S.matches.length && confirm('Yüklenen tüm maçlar kaldırılsın mı?')) { S.matches = []; S.off = {}; S.view = 'T'; S.team = null; save(); render(); } }
+    else if (act === 'all' || act === 'none') { teamMatches().forEach(function (x) { if (act === 'all') delete S.off[x.m.id]; else S.off[x.m.id] = true; }); save(); render(); }
+    return;
+  }
+  var cb = t.closest('[data-court]');
+  if (cb) { S.court = cb.getAttribute('data-court'); save(); render(); return; }
+  var tr = t.closest('tr.pl');
+  if (tr) { var f = tr.getAttribute('data-f'); S.view = S.view === f ? 'T' : f; save(); render(); }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.id === 'team') { S.team = t.value; S.view = 'T'; save(); render(); }
+  else if (t.id === 'view') { S.view = t.value; save(); render(); }
+  else if (t.matches('.chip input')) { var id = t.getAttribute('data-id'); if (t.checked) delete S.off[id]; else S.off[id] = true; save(); render(); }
+  else if (t.id === 'fFiles' || t.id === 'fFolder') { addFiles(t.files).then(function () { t.value = ''; }); }
+});
+/* grafik üzerinde dikey çizgi + maç detayı */
+var tipSvg = null;
+function hideTip() {
+  var tp = $('tip'); if (tp) tp.style.display = 'none';
+  if (tipSvg) { var l = tipSvg.querySelector('.xh'); if (l) l.setAttribute('visibility', 'hidden'); tipSvg = null; }
+}
+document.addEventListener('pointermove', function (e) {
+  var svg = e.target.closest ? e.target.closest('svg[data-ch]') : null;
+  if (!svg) { if (tipSvg) hideTip(); return; }
+  if (tipSvg && tipSvg !== svg) hideTip();
+  var ch = CH[+svg.getAttribute('data-ch')]; if (!ch || !ch.n) return;
+  var rc = svg.getBoundingClientRect(), vx = (e.clientX - rc.left) / rc.width * ch.W;
+  var i = Math.max(0, Math.min(ch.n - 1, Math.floor((vx - ch.L) / ch.bw))), p = ch.pts[i], xx = ch.L + (i + 0.5) * ch.bw;
+  var l = svg.querySelector('.xh'); l.setAttribute('x1', xx); l.setAttribute('x2', xx); l.setAttribute('visibility', 'visible');
+  tipSvg = svg;
+  var tp = $('tip'); tp.textContent = '';
+  function div(cls, text) { var d = document.createElement('div'); d.className = cls; if (text != null) d.textContent = text; tp.appendChild(d); return d; }
+  div('t1', p.dd + '  •  ' + p.opf);
+  div('t2', 'Maç: ' + p.sc + '   •   ' + p.n + ' karşılama');
+  [['POS %', p.pos, POSC], ['EFF %', p.eff, EFFC]].forEach(function (r) {
+    var d = div('r'), k = document.createElement('i'), b = document.createElement('b'), s = document.createElement('span');
+    k.style.background = r[2]; b.textContent = r[1] == null ? '–' : P(r[1]); s.textContent = r[0];
+    d.appendChild(k); d.appendChild(b); d.appendChild(s);
+  });
+  tp.style.display = 'block';
+  var w = tp.offsetWidth, hgt = tp.offsetHeight;
+  var left = e.clientX + 16; if (left + w > window.innerWidth - 8) left = e.clientX - w - 16;
+  var top = e.clientY + 16; if (top + hgt > window.innerHeight - 8) top = e.clientY - hgt - 16;
+  tp.style.left = left + 'px'; tp.style.top = top + 'px';
+});
+var dc = 0;
+window.addEventListener('dragenter', function (e) { e.preventDefault(); if (EMB) return; dc++; $('over').className = 'on'; });
+window.addEventListener('dragleave', function (e) { dc--; if (dc <= 0) { dc = 0; $('over').className = ''; } });
+window.addEventListener('dragover', function (e) { e.preventDefault(); });
+window.addEventListener('drop', function (e) {
+  e.preventDefault(); if (EMB) return; dc = 0; $('over').className = '';
+  dropFiles(e.dataTransfer).then(addFiles);
+});
+restore();
+render();
+/* site içinden maç yükleme */
+window.KA_load = function (list, team) {
+  var ms = [];
+  list.forEach(function (x) { try { ms.push(KE.parseDVW(x.text, x.name)); } catch (e) {} });
+  ms.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  S.matches = ms; S.off = {};
+  var ts = teams(); S.team = team && ts.some(function (t) { return t.name === team; }) ? team : (ts.length ? ts[0].name : null);
+  render();
+};
+if (EMB && window.parent !== window) {
+  var lastH = 0;
+  var post = function () { var h = document.documentElement.scrollHeight; if (Math.abs(h - lastH) > 4) { lastH = h; window.parent.postMessage({ kaH: h + 6 }, location.origin); } };
+  if (window.ResizeObserver) new ResizeObserver(post).observe(document.body); else setInterval(post, 800);
+  post();
+}
+if (EMB) {
+  var fit = function () { var pg = $('page'), z = Math.min(1, (window.innerWidth - 8) / 1184); if (pg) pg.style.zoom = z < 1 ? z.toFixed(3) : ''; };
+  window.addEventListener('resize', fit); fit();
+}
+})();
+</script>
+</body>
+</html>
