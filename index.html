@@ -273,6 +273,8 @@ svg.court.ck g{cursor:pointer}
 svg.court.ck g:hover rect:first-of-type{stroke:#1C2230;stroke-width:2}
 svg.court g:focus{outline:none}
 svg.court g:focus rect:first-of-type{stroke:#C8102E;stroke-width:3}
+.lgh{position:sticky;top:0;z-index:1;background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:6px 10px;display:flex;justify-content:space-between}
+.lgh span{color:var(--lt);font-weight:400}
 .it .bk{grid-row:2;grid-column:1;width:26px;height:24px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:3px;font-weight:700;cursor:pointer;padding:0;font-size:15px;line-height:1}
 .it .bk.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #bkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:25;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.25);border-left:5px solid var(--red);padding:9px 12px;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--navy);border-radius:4px;max-width:94%}
@@ -1164,7 +1166,10 @@ function renderList() {
 function renderOList() {
   const L = CV.list;
   $('lh').innerHTML = isCoach() ? '<b>' + L.length + '</b> klip  •  önizleme' : '<b>' + CV.done.size + ' / ' + L.length + '</b> klip izlendi' + (CV.done.size === L.length && L.length ? '  <span class="g">✓ tamamlandı</span>' : '');
-  $('list').innerHTML = L.length ? L.map((a, i) => '<div class="it' + (i === CV.cur ? ' on' : '') + '" data-i="' + i + '"><div class="n">' + (CV.done.has(i) ? '<span class="g" title="izlendi">✓</span>' : (i + 1)) + '</div>' +
+  const pk = a => (a.pl || '').replace(/^#\d+\s*/, ''), fo = a => ((a.pl || '').match(/^#\d+/) || [''])[0];
+  const runs = {}; let st = 0; L.forEach((a, i) => { if (i && pk(a) !== pk(L[i - 1])) st = i; const r = runs[st] = runs[st] || { n: 0, f: [] }; r.n++; if (fo(a) && r.f.indexOf(fo(a)) < 0) r.f.push(fo(a)); a._st = st; });
+  $('list').innerHTML = L.length ? L.map((a, i) => (a._st === i && runs[i].n >= 2 ? '<div class="lgh">' + esc(runs[i].f.join('/') + ' ' + pk(a)) + '<span>' + runs[i].n + ' klip</span></div>' : '') +
+    '<div class="it' + (i === CV.cur ? ' on' : '') + '" data-i="' + i + '"><div class="n">' + (CV.done.has(i) ? '<span class="g" title="izlendi">✓</span>' : (i + 1)) + '</div>' +
     '<div class="p">' + esc(a.pl || '') + '</div><div class="tm">' + mmss(a.en - a.st) + '</div><div class="d">' + esc(a.lb || '') + '</div><div class="tm"></div></div>').join('') : '<div class="empty">Bu ödevde klip yok.</div>';
 }
 function renderNow() {
@@ -1374,31 +1379,45 @@ async function viewActivityUser(uid) {
 
 /* ---------- izleme ödevi ---------- */
 let BASKET = [];
+const BKMAX = 300;
 let ODEV_N = 0;
 function saveBasket() { if (ME && ME.p) lsSet('mv_basket_' + ME.p.id, BASKET); renderBk(); }
 function bkItem(a) {
   const M = CV.M, r = clipRange(a);
-  return { m: M.row.id, g: M.row.group_id || null, i: a.i, y: M.row.youtube_id, st: Math.max(0, Math.round(r[0] * 10) / 10), en: Math.round(r[1] * 10) / 10,
+  return { m: M.row.id, g: M.row.group_id || null, d: M.row.match_date || '', nm: norm(pname(a.f)), i: a.i, y: M.row.youtube_id, st: Math.max(0, Math.round(r[0] * 10) / 10), en: Math.round(r[1] * 10) / 10,
     pl: '#' + a.f + ' ' + pname(a.f), lb: SK[a.k] + ' ' + EVL[a.e] + (detail(a) ? ' • ' + detail(a) : '') + ' • ' + a.set + '. set ' + score(a) + ' • ' + M.row.title };
 }
 function toggleBk(a) {
   if (!CV.M.row.youtube_id) { toast('Bu maçın videosu yok'); return; }
   const k = BASKET.findIndex(b => b.m === CV.M.row.id && b.i === a.i);
   if (k >= 0) BASKET.splice(k, 1);
-  else { if (BASKET.length >= 80) { toast('Bir ödevde en fazla 80 klip olabilir'); return; } BASKET.push(bkItem(a)); }
+  else { if (BASKET.length >= BKMAX) { toast('Bir ödevde en fazla ' + BKMAX + ' klip olabilir'); return; } BASKET.push(bkItem(a)); }
   saveBasket(); renderList(); hl();
 }
 function addAllBk() {
   if (!CV.M.row.youtube_id) { toast('Bu maçın videosu yok'); return; }
   let n = 0;
-  CV.list.forEach(a => { if (BASKET.length < 80 && !BASKET.some(b => b.m === CV.M.row.id && b.i === a.i)) { BASKET.push(bkItem(a)); n++; } });
-  saveBasket(); renderList(); hl(); toast(n + ' klip ödev listesine eklendi' + (BASKET.length >= 80 ? ' (en fazla 80)' : ''));
+  CV.list.forEach(a => { if (BASKET.length < BKMAX && !BASKET.some(b => b.m === CV.M.row.id && b.i === a.i)) { BASKET.push(bkItem(a)); n++; } });
+  saveBasket(); renderList(); hl();
+  toast(n + ' klip eklendi. Listede ' + new Set(BASKET.map(b => b.m)).size + ' maçtan ' + BASKET.length + ' klip var' + (BASKET.length >= BKMAX ? ' (en fazla ' + BKMAX + ')' : '') + '. Başka maç ekleyebilir ya da Gönder\'e basabilirsin.');
 }
 function renderBk() {
   let el = $('bkbar');
   if (!ME || !isCoach() || !BASKET.length) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'bkbar'; document.body.appendChild(el); }
-  el.innerHTML = '<span><b>Ödev listesi:</b> ' + BASKET.length + ' klip</span><button class="btn sm red" data-act="bksend">Gönder</button><button class="btn sm ghost" data-act="bkclear">Temizle</button>';
+  const nm = new Set(BASKET.map(b => b.m)).size;
+  el.innerHTML = '<span><b>Ödev listesi:</b> ' + BASKET.length + ' klip' + (nm > 1 ? '  •  ' + nm + ' maç' : '') + '</span><button class="btn sm red" data-act="bksend">Gönder</button><button class="btn sm ghost" data-act="bkclear">Temizle</button>';
+}
+/* ödevdeki klip sırası: oyuncuya göre (forma sırası, her oyuncunun klipleri maç ve zaman sırasıyla) / maç sırasına göre / eklenme sırası */
+function orderItems(arr, mode) {
+  const it = arr.map((b, k) => Object.assign({}, b, { _k: k }));
+  if (mode === 'add') return it;
+  const nm = b => b.nm || norm((b.pl || '').replace(/^#\d+\s*/, ''));
+  const fo = b => parseInt((b.pl || '').replace('#', ''), 10) || 999;
+  const byTime = (a, b) => (a.d || '').localeCompare(b.d || '') || (a.m === b.m ? a.i - b.i : a._k - b._k);
+  if (mode === 'mac') return it.sort(byTime);
+  const F = {}; it.forEach(b => { const n = nm(b); F[n] = Math.min(n in F ? F[n] : 999, fo(b)); });
+  return it.sort((a, b) => (F[nm(a)] - F[nm(b)]) || nm(a).localeCompare(nm(b)) || byTime(a, b));
 }
 async function membersOf(gid) {
   const { data: gm } = await sb.from('group_members').select('user_id,forma').eq('group_id', gid);
@@ -1418,9 +1437,11 @@ async function sendDialog() {
   await loadGroups();
   if (!GR.length) { toast('Ödev vermek için sana atanmış bir grup olmalı'); return; }
   const g0 = (BASKET.find(b => b.g && GR.some(g => g.id === b.g)) || {}).g || GR[0].id, now = new Date();
-  dialog('Ödev gönder  •  ' + BASKET.length + ' klip',
+  const nMac = new Set(BASKET.map(b => b.m)).size, nPl = new Set(BASKET.map(b => b.nm || b.pl)).size;
+  dialog('Ödev gönder  •  ' + BASKET.length + ' klip' + (nMac > 1 ? ', ' + nMac + ' maç' : ''),
     '<label class="f" for="oT">BAŞLIK</label><input type="text" id="oT" value="Klip ödevi – ' + pad2(now.getDate()) + '.' + pad2(now.getMonth() + 1) + '">' +
     '<label class="f" for="oN">ANTRENÖR NOTU (isteğe bağlı)</label><textarea id="oN" rows="3" placeholder="ör. Karşılamada ayak pozisyonuna dikkat et"></textarea>' +
+    '<label class="f" for="oS">KLİP SIRASI</label><select class="in" id="oS"><option value="oyuncu">Oyuncuya göre (her oyuncunun klipleri art arda, ' + nPl + ' oyuncu)</option><option value="mac">Maç ve zaman sırasına göre</option><option value="add">Eklediğim sırayla</option></select>' +
     '<label class="f" for="oG">GRUP</label><select class="in" id="oG">' + GR.map(g => '<option value="' + g.id + '"' + (g.id === g0 ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('') + '</select>' +
     '<label class="f">KİME</label><div class="chips"><label class="chip"><input type="radio" name="oW" value="all" checked> Grubun tamamı</label><label class="chip"><input type="radio" name="oW" value="sel"> Seçtiğim oyuncular</label></div>' +
     '<div id="oP" class="plist" style="display:none"></div>', async () => {
@@ -1428,7 +1449,7 @@ async function sendDialog() {
       const gid = $('oG').value, who = document.querySelector('input[name=oW]:checked').value;
       let targets = null;
       if (who === 'sel') { targets = [...document.querySelectorAll('[data-op]:checked')].map(x => x.getAttribute('data-op')); if (!targets.length) return dErr('En az bir oyuncu seç.'); }
-      const items = BASKET.map(b => ({ m: b.m, i: b.i, y: b.y, st: b.st, en: b.en, pl: b.pl, lb: b.lb }));
+      const items = orderItems(BASKET, $('oS').value).map(b => ({ m: b.m, i: b.i, y: b.y, st: b.st, en: b.en, pl: b.pl, lb: b.lb }));
       const { data, error } = await sb.from('assignments').insert({ group_id: gid, title, note: $('oN').value.trim() || null, items, targets }).select('id').single();
       if (error) return dErr(needSql(error) ? 'Önce gelistirme.sql dosyası Supabase\'de çalıştırılmalı.' : errTR(error));
       BASKET = []; saveBasket(); toast('Ödev gönderildi'); location.hash = '#odev/' + data.id; return true;
