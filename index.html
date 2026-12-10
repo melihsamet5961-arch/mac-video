@@ -332,6 +332,7 @@ svg.court g:focus rect:first-of-type{stroke:#C8102E;stroke-width:3}
 .lcw .h,.hc .h{font-size:12.5px;font-weight:700;color:var(--navy);padding:2px 4px 4px;letter-spacing:.03em}
 .hc .h span{display:block;font-weight:400;color:var(--mut);letter-spacing:0}
 .hc svg.court{max-width:300px;margin:0 auto}
+.hc svg.arc{max-width:280px}
 .seg2.full button{padding:5px 4px;font-size:12px}
 svg.lc{display:block;width:100%;height:auto}
 .hcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -350,6 +351,14 @@ table.t.ctr td:first-child,table.t.ctr th:first-child{text-align:left}
 table.t td.g{color:#15803D;background:#E8F5EC}table.t td.y{color:#B45309;background:#FEF3C7}table.t td.rr{color:#C8102E;background:#FBE7EA}
 table.dist td.dc b{display:block;font-size:15px;color:var(--navy)}
 table.dist td.dc small{color:var(--mut);font-size:11.5px}
+.scw{display:grid;grid-template-columns:minmax(230px,330px) 1fr;gap:14px;align-items:start}
+.scg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sc{border:1px solid var(--line);border-radius:4px;padding:6px 8px 8px;background:#fff}
+.sc .h{font-size:13px;font-weight:700;color:var(--navy);padding:2px 2px 4px;letter-spacing:.03em}
+.sc .h span{font-weight:400;color:var(--mut);letter-spacing:0;margin-left:8px;font-size:12px}
+.sc.tot{border-color:var(--navy);border-width:2px}
+.scp{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px}
+@media (max-width:760px){ .scw{grid-template-columns:1fr} .scg{grid-template-columns:1fr 1fr} }
 table.dist td.mx{background:#FBE7EA;box-shadow:inset 0 -3px 0 var(--red)}
 table.t tr.tot td{background:var(--gbg);font-weight:700;border-top:2px solid var(--navy)}
 .sv2{display:grid;grid-template-columns:1fr 240px;gap:14px;align-items:start}
@@ -1795,6 +1804,69 @@ function heatCourt(acts, kind, mode, label) {
     return { big: c.n, lvl: lvlOf(c.n, mx), small: mode === 'S' ? (c.g ? c.g + ' as' : share) : mode === 'A' ? pct(c.g, c.n) + ' sayı' : pct(c.g, c.n) + ' poz',
       tip: 'Bölge ' + z + ': ' + c.n + (mode === 'S' ? ' servis • ' + c.g + ' as • ' + c.e + ' hata' : mode === 'A' ? ' atak • ' + c.g + ' sayı (' + pct(c.g, c.n) + ')' : ' karşılama • poz ' + pct(c.g, c.n)) + ' • payı ' + share }; }, { label });
 }
+/* pasör dağılımı sahası: ön sıra 4-3-2, arka sıra 5-Pipe-1; rot verilirse pasörün yeri işaretlenir */
+const czOf = z => ({ '4': '4', '3': '3', '2': '2', '1': '1', '9': '1', '6': '6', '8': '6', '5': '5', '7': '5' })[z] || '';
+const CZL = { '4': '4', '3': '3', '2': '2', '5': '5', '6': 'PIPE', '1': '1' };
+function setterCourt(arr, rot, label) {
+  const c = {}; let n = 0, mx = 0;
+  arr.forEach(a => { const z = czOf(a.sz); if (!z) return; const q = c[z] = c[z] || { n: 0, k: 0, e: 0 }; q.n++; n++; if (a.e === '#') q.k++; if (a.e === '=' || a.e === '/') q.e++; });
+  Object.keys(c).forEach(z => { mx = Math.max(mx, c[z].n); });
+  const W = 72, X0 = 12, Y0 = 24, H1 = 86, H2 = 86;
+  let sv = '<svg class="court scc" viewBox="0 0 240 ' + (Y0 + H1 + H2 + 8) + '" role="img" aria-label="' + esc('Pasör dağılımı ' + label) + '">' +
+    '<rect x="4" y="11" width="232" height="4" rx="1" fill="#1C2230"/><text x="120" y="8" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="2" fill="#6B7280">FİLE</text>';
+  [['4', '3', '2'], ['5', '6', '1']].forEach((row, r) => row.forEach((z, k) => {
+    const q = c[z], x = X0 + k * W, y = Y0 + (r ? H1 : 0), h = r ? H2 : H1, lv = q ? lvlOf(q.n, mx) : 0, dk = lv >= 5, top = q && q.n === mx && mx > 0;
+    sv += '<g><title>' + esc((z === '6' ? 'Pipe' : z + '. bölge') + ': ' + (q ? q.n + ' atak (' + pct(q.n, n) + ') • ' + q.k + ' sayı (' + pct(q.k, q.n) + ') • ' + q.e + ' hata/blok' : 'pas yok')) + '</title>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + h + '" fill="' + HEAT[lv] + '" stroke="#D5D9E0"/>' +
+      '<text x="' + (x + 6) + '" y="' + (y + 14) + '" font-size="10" font-weight="700" fill="' + (dk ? '#FBE7EA' : '#6B7280') + '">' + CZL[z] + '</text>' +
+      (q ? '<text x="' + (x + W / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" font-size="21" font-weight="700" fill="' + (dk ? '#fff' : '#1C2230') + '">' + pct(q.n, n) + '</text>' +
+        '<text x="' + (x + W / 2) + '" y="' + (y + h / 2 + 22) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (dk ? '#fff' : '#374151') + '">' + q.n + ' • ' + pct(q.k, q.n) + '</text>'
+        : '<text x="' + (x + W / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle" font-size="15" fill="#C9CED6">·</text>') +
+      (top ? '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (W - 4) + '" height="' + (h - 4) + '" fill="none" stroke="#1C2230" stroke-width="4"/>' : '') +
+      (rot && String(rot) === z ? '<circle cx="' + (x + W - 13) + '" cy="' + (y + 13) + '" r="9" fill="#1C2230" stroke="#fff" stroke-width="1.5"/><text x="' + (x + W - 13) + '" y="' + (y + 16.5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">P</text>' : '') + '</g>';
+  }));
+  sv += '<rect x="' + X0 + '" y="' + Y0 + '" width="' + 3 * W + '" height="' + (H1 + H2) + '" fill="none" stroke="#8A93A1" stroke-width="1.5"/>' +
+    '<line x1="' + X0 + '" y1="' + (Y0 + H1) + '" x2="' + (X0 + 3 * W) + '" y2="' + (Y0 + H1) + '" stroke="#8A93A1" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  return sv + '</svg>';
+}
+/* yön sahası (rakip analizi): alttaki yarı rakibin, üstteki bizim; atak/servis başlangıcından bitiş bölgesine oklar */
+const svOf = z => z === '1' || z === '9' ? '1' : z === '6' ? '6' : z === '5' || z === '7' ? '5' : '';
+function arrowCourt(arr, mode, label) {
+  const W = 72, R = 60, X0 = 12, YO = 22, YN = YO + 3 * R, YE = YN + 3 * R, BW = 46, BH = 28;
+  const OURH = [['1', '6', '5'], ['9', '8', '7'], ['2', '3', '4']], THR = [['4', '3', '2'], ['7', '8', '9'], ['5', '6', '1']];
+  const pos = (rows, y0, z) => { for (let r = 0; r < 3; r++) { const c = rows[r].indexOf(z); if (c >= 0) return { x: X0 + c * W + W / 2, y: y0 + r * R + R / 2 }; } return null; };
+  const SVX = { '5': 0.5, '7': 1, '6': 1.5, '9': 2, '1': 2.5 };
+  const from = a => mode === 'S' ? (SVX[a.sz] != null ? { x: X0 + SVX[a.sz] * W, y: YE + 14 } : null) : pos(THR, YN, a.sz);
+  const P = {}, E = {}, ST = {}; let n = 0;
+  arr.forEach(a => { const st = from(a), en = pos(OURH, YO, a.ez); if (!st || !en) return; n++;
+    const k = a.sz + '>' + a.ez, q = P[k] = P[k] || { st, en, s: a.sz, e: a.ez, n: 0, k: 0, er: 0 }; q.n++;
+    const ok = a.e === '#', er = a.e === '=' || (mode === 'A' && a.e === '/'); if (ok) q.k++; if (er) q.er++;
+    const w = E[a.ez] = E[a.ez] || { en, n: 0, k: 0 }; w.n++; if (ok) w.k++; ST[a.sz] = 1; });
+  const pairs = Object.values(P).sort((x, y) => x.n - y.n), mx = Math.max(1, ...pairs.map(q => q.n));
+  const H = YE + (mode === 'S' ? 40 : 18);
+  let sv = '<svg class="court arc" viewBox="0 0 240 ' + H + '" role="img" aria-label="' + esc(label) + '"><defs><marker id="arh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C8102E"/></marker></defs>' +
+    '<text x="12" y="15" font-size="9" font-weight="700" letter-spacing="1.5" fill="#6B7280">BİZİM SAHA</text>';
+  const cells = (rows, y0, hi) => rows.forEach((row, r) => row.forEach((z, c) => { const x = X0 + c * W, y = y0 + r * R;
+    sv += '<rect x="' + x + '" y="' + y + '" width="' + W + '" height="' + R + '" fill="' + (hi && hi[z] ? '#E3E7EF' : '#fff') + '" stroke="#E4E7EC"/><text x="' + (x + 5) + '" y="' + (y + 12) + '" font-size="9.5" fill="#9AA1AD">' + z + '</text>'; }));
+  cells(OURH, YO, null); cells(THR, YN, mode === 'A' ? ST : null);
+  sv += '<rect x="' + X0 + '" y="' + YO + '" width="' + 3 * W + '" height="' + 6 * R + '" fill="none" stroke="#8A93A1" stroke-width="1.5"/>' +
+    [YN - R, YN + R].map(y => '<line x1="' + X0 + '" y1="' + y + '" x2="' + (X0 + 3 * W) + '" y2="' + y + '" stroke="#8A93A1" stroke-dasharray="5 4"/>').join('') +
+    '<rect x="4" y="' + (YN - 2) + '" width="232" height="4" rx="1" fill="#1C2230"/>';
+  if (mode === 'S') Object.keys(ST).forEach(z => { if (SVX[z] == null) return; sv += '<circle cx="' + (X0 + SVX[z] * W) + '" cy="' + (YE + 14) + '" r="5" fill="#1C2230"/>'; });
+  pairs.forEach(q => { const dx = q.en.x - q.st.x, dy = q.en.y - q.st.y, L = Math.hypot(dx, dy) || 1, ux = Math.abs(dx / L), uy = Math.abs(dy / L);
+    const cut = Math.min(L / 2, Math.min(ux ? (BW / 2) / ux : 1e9, uy ? (BH / 2) / uy : 1e9) + 3);
+    const x2 = q.en.x - dx / L * cut, y2 = q.en.y - dy / L * cut, f = q.n / mx;
+    sv += '<line x1="' + q.st.x.toFixed(1) + '" y1="' + q.st.y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#C8102E" stroke-width="' + (1.2 + 5.5 * f).toFixed(1) + '" stroke-opacity="' + (0.3 + 0.65 * f).toFixed(2) + '" stroke-linecap="round" marker-end="url(#arh)">' +
+      '<title>' + esc((mode === 'S' ? 'Servis ' : 'Atak ') + q.s + ' → ' + q.e + ': ' + q.n + ' (' + pct(q.n, n) + ') • ' + q.k + (mode === 'S' ? ' as' : ' sayı') + ' • ' + q.er + ' hata') + '</title></line>'; });
+  const top = Math.max(...Object.values(E).map(w => w.n));
+  Object.keys(E).forEach(z => { const w = E[z], hi = w.n === top, x = w.en.x - BW / 2, y = w.en.y - BH / 2;
+    sv += '<g><title>' + esc('Bölge ' + z + ': ' + w.n + (mode === 'S' ? ' servis • ' + w.k + ' as' : ' atak • ' + w.k + ' sayı (' + pct(w.k, w.n) + ')')) + '</title>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + BW + '" height="' + BH + '" rx="4" fill="' + (hi ? '#1C2230' : '#fff') + '" stroke="#1C2230" stroke-width="1.2"/>' +
+      '<text x="' + w.en.x + '" y="' + (y + 12) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (hi ? '#fff' : '#1C2230') + '">' + pct(w.n, n) + '</text>' +
+      '<text x="' + w.en.x + '" y="' + (y + 23.5) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + (hi ? '#C9CED6' : '#6B7280') + '">' + w.n + (mode === 'S' ? (w.k ? ' • ' + w.k + ' as' : '') : ' • ' + pct(w.k, w.n)) + '</text></g>'; });
+  sv += '<text x="12" y="' + (H - 3) + '" font-size="9" font-weight="700" letter-spacing="1.5" fill="#6B7280">RAKİP SAHA</text>';
+  return sv + '</svg>';
+}
 async function viewProfile(uid) {
   shell(uid === ME.p.id ? 'prof' : 'grp', '<div class="empty">Yükleniyor…</div>');
   let pr = ME.p;
@@ -1871,7 +1943,7 @@ async function viewAnaliz(tab) {
   if (!P_.length) { $('main').innerHTML = head + '<div class="card empty">Bu seçimde maç yok.</div>'; return; }
   AN.tab = tab; AN.P = P_;
   if (tab === 'rakip') { $('main').innerHTML = head + '<div id="anb"></div>'; renderRakip(); return; }
-  const P2 = P_.filter(x => !isRakip(x.m)), nR = P_.length - P2.length;   // rakip maçları sezon raporuna ve karşılamaya girmez
+  const P2 = tab === 'sezon' ? P_.filter(x => !isRakip(x.m)) : P_, nR = P_.length - P2.length;   // rakip maçları sezon raporuna girmez; karşılama analizinde rakip de incelenebilir
   if (!P2.length) { $('main').innerHTML = head + '<div class="card empty">Bu seçimde bizim takımın maçı yok' + (nR ? ' (' + nR + ' rakip maçı sadece Rakip analizinde)' : '') + '.</div>'; return; }
   const sel = P2.filter(x => !AN.off[x.m.id]);
   const chips = '<div class="card anm"><div class="lbl" style="margin-bottom:6px">MAÇLAR  ' + sel.length + ' / ' + P2.length + (nR ? '  <span class="mut" style="font-weight:400">(' + nR + ' rakip maçı hariç)</span>' : '') + '  <button class="lnk sp" data-anall="1">tümü</button><button class="lnk sp" data-annone="1">hiçbiri</button></div><div class="chips">' +
@@ -1990,16 +2062,15 @@ function renderRakip() {
       const sov = so.length ? so.filter(r => r.win).length / so.length : null;
       return '<tr><td><b>P' + k + '</b></td><td class="' + (sov == null ? '' : sov >= 0.6 ? 'g' : sov < 0.5 ? 'rr' : 'y') + '"><b>' + pct(so.filter(r => r.win).length, so.length) + '</b></td><td>' + so.length + '</td><td><b>' + pct(bp.filter(r => r.win).length, bp.length) + '</b></td><td>' + bp.length + '</td><td class="' + (w - l > 0 ? 'g' : w - l < 0 ? 'rr' : '') + '"><b>' + sgn(w - l) + '</b></td></tr>'; }).join('') +
     '</table></div><div class="mut" style="margin-top:6px">Side-out % düşük olan rotasyon rakibin zayıf rotasyonudur; o rotasyonda servis baskısı kur.</div></div>';
-  // pasör dağılımı
+  // pasör dağılımı: voleybol sahası üzerinde, rotasyona göre
   const fA = D.A.filter(a => (AN.ph === 'all' || a.ph === AN.ph) && (AN.ph !== 'so' || AN.q === 'all' || (AN.q === 'pos' ? (a.rq === '#' || a.rq === '+') : !(a.rq === '#' || a.rq === '+'))));
   const GS = ['4', '3', '2', '1', 'P'];
-  const distRow = (lab, arr) => { const n = arr.filter(a => agOf(a.sz)).length; let mx = 0; const c = {}; GS.forEach(g => { c[g] = arr.filter(a => agOf(a.sz) === g); mx = Math.max(mx, c[g].length); });
-    return '<tr><td><b>' + lab + '</b></td><td>' + n + '</td>' + GS.map(g => { const x = c[g].length; return '<td class="dc' + (x && x === mx ? ' mx' : '') + '">' + (x ? '<b>' + pct(x, n) + '</b><small>' + x + ' • ' + pct(c[g].filter(a => a.e === '#').length, x) + '</small>' : '<span class="mut">·</span>') + '</td>'; }).join('') + '</tr>'; };
-  h += '<div class="card"><h2>Pasör dağılımı<span>atak nereden yapılıyor (rotasyona göre)</span></h2><div class="tgl"><span class="seg2">' + [['all', 'Tüm ataklar'], ['so', 'Karşılamadan sonra'], ['tr', 'Kontra']].map(o => '<button data-anph="' + o[0] + '" class="' + (AN.ph === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</span>' +
+  const scBox = (lab, arr, rot) => { const n = arr.filter(a => czOf(a.sz)).length;
+    return '<div class="sc' + (rot ? '' : ' tot') + '"><div class="h">' + lab + '<span>' + n + ' atak  •  ' + pct(arr.filter(a => czOf(a.sz) && a.e === '#').length, n) + ' sayı</span></div>' + setterCourt(arr, rot, lab) + '</div>'; };
+  h += '<div class="card"><h2>Pasör dağılımı<span>pas nereye gidiyor (rotasyona göre)</span></h2><div class="tgl"><span class="seg2">' + [['all', 'Tüm ataklar'], ['so', 'Karşılamadan sonra'], ['tr', 'Kontra']].map(o => '<button data-anph="' + o[0] + '" class="' + (AN.ph === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</span>' +
     (AN.ph === 'so' ? '<span class="seg2">' + [['all', 'Tüm karşılamalar'], ['pos', 'İyi karşılama (# +)'], ['neg', 'Kötü karşılama']].map(o => '<button data-anq="' + o[0] + '" class="' + (AN.q === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</span>' : '') + '</div>' +
-    '<div class="scroll"><table class="t ctr dist"><tr><th>Rotasyon</th><th>Atak</th>' + GS.map(g => '<th>' + AGL[g] + '</th>').join('') + '</tr>' +
-    [1, 2, 3, 4, 5, 6].map(k => distRow('P' + k, fA.filter(a => a.rot === k))).join('') + distRow('Toplam', fA).replace('<tr>', '<tr class="tot">') + '</table></div>' +
-    '<div class="mut" style="margin-top:6px">Büyük yazı: o bölgeye giden pas payı  •  küçük yazı: atak sayısı • sayı %  •  en çok kullanılan bölge vurgulu.</div></div>';
+    '<div class="scw">' + scBox('TOPLAM', fA, 0) + '<div class="scg">' + [1, 2, 3, 4, 5, 6].map(k => scBox('P' + k, fA.filter(a => a.rot === k), k)).join('') + '</div></div>' +
+    '<div class="mut" style="margin-top:8px">Saha rakibin kendi yarı sahası, file üstte. Büyük yazı: o bölgeye giden pas payı  •  küçük yazı: atak sayısı • sayı %  •  en çok pas giden bölge lacivert çerçeveli  •  <b class="scp">P</b> pasörün o rotasyondaki yeri.</div></div>';
   // hücumcular
   const by = (arr) => { const o = {}; arr.forEach(a => { (o[a.key] = o[a.key] || []).push(a); }); return Object.keys(o).map(k => ({ k, f: D.names[k].f, name: D.names[k].name, a: o[k] })).sort((x, y) => y.a.length - x.a.length); };
   h += '<div class="card"><h2>Hücum oyuncuları</h2><div class="scroll"><table class="t ctr"><tr><th>Oyuncu</th><th>Atak</th><th>Pay</th><th>Sayı</th><th>Hata</th><th>Blok yedi</th><th>Sayı %</th>' + GS.map(g => '<th>' + (g === 'P' ? 'Pipe' : g === '1' ? 'Arka 1' : g) + '</th>').join('') + '</tr>' +
@@ -2007,14 +2078,17 @@ function renderRakip() {
       GS.map(g => { const x = p.a.filter(a => agOf(a.sz) === g).length; return '<td>' + (x ? x : '<span class="mut">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div></div>';
   // atak yönleri
   const ag = GS.map(g => [g, D.A.filter(a => agOf(a.sz) === g && a.ez)]).filter(x => x[1].length >= 3);
-  if (ag.length) h += '<div class="card"><h2>Atak yönleri<span>bizim sahamıza nereye vuruyorlar</span></h2><div class="hcs">' + ag.map(x => '<div class="hc"><div class="h">' + AGL[x[0]].toUpperCase() + '<span>' + x[1].length + ' atak • ' + pct(x[1].filter(a => a.e === '#').length, x[1].length) + ' sayı</span></div>' + heatCourt(x[1], 'opp', 'A', AGL[x[0]] + ' atak yönü') + '</div>').join('') +
-    '</div><div class="mut" style="margin-top:6px">Saha rakip hücumcunun bakışıyla çizildi: alttaki file, üstteki 1-6-5 bizim arka bölgelerimiz.</div></div>';
+  if (ag.length) h += '<div class="card"><h2>Atak yönleri<span>bizim sahamıza nereye vuruyorlar</span></h2><div class="hcs">' + ag.map(x => '<div class="hc"><div class="h">' + AGL[x[0]].toUpperCase() + '<span>' + x[1].length + ' atak • ' + pct(x[1].filter(a => a.e === '#').length, x[1].length) + ' sayı</span></div>' + arrowCourt(x[1], 'A', AGL[x[0]] + ' atak yönü') + '</div>').join('') +
+    '</div><div class="mut" style="margin-top:6px">Alttaki yarı saha rakibin, üstteki bizim sahamız. Ok kalınlığı: o yöne giden atak payı  •  kutu: pay, altında atak sayısı • sayı %  •  en çok vurulan bölge lacivert kutu.</div></div>';
   // servis
   const sv = by(D.Sv);
-  h += '<div class="card"><h2>Servisçiler</h2><div class="sv2"><div class="scroll"><table class="t ctr"><tr><th>Oyuncu</th><th>Servis</th><th>Jump</th><th>Float</th><th>As</th><th>Hata</th><th>En çok attığı yer</th></tr>' +
+  h += '<div class="card"><h2>Servisçiler</h2><div class="scroll"><table class="t ctr"><tr><th>Oyuncu</th><th>Servis</th><th>Jump</th><th>Float</th><th>As</th><th>Hata</th><th>En çok attığı yer</th></tr>' +
     sv.map(p => { const z = {}; p.a.forEach(a => { if (a.ez) z[a.ez] = (z[a.ez] || 0) + 1; }); const top = Object.keys(z).sort((a, b) => z[b] - z[a]).slice(0, 2);
-      return '<tr><td style="text-align:left"><b>#' + p.f + '</b> ' + esc(p.name) + '</td><td><b>' + p.a.length + '</b></td><td>' + p.a.filter(a => a.ty === 'Q').length + '</td><td>' + p.a.filter(a => a.ty === 'M' || a.ty === 'H').length + '</td><td>' + p.a.filter(a => a.e === '#').length + '</td><td>' + p.a.filter(a => a.e === '=').length + '</td><td>' + (top.length ? top.map(t => 'bölge ' + t + ' (' + pct(z[t], p.a.filter(a => a.ez).length) + ')').join(', ') : '–') + '</td></tr>'; }).join('') + '</table></div>' +
-    (D.Sv.filter(a => a.ez).length >= 5 ? '<div class="hc"><div class="h">SERVİS YÖNÜ (TAKIM)<span>' + D.Sv.length + ' servis</span></div>' + heatCourt(D.Sv, 'opp', 'S', 'Rakip servis yönü') + '</div>' : '') + '</div></div>';
+      return '<tr><td style="text-align:left"><b>#' + p.f + '</b> ' + esc(p.name) + '</td><td><b>' + p.a.length + '</b></td><td>' + p.a.filter(a => a.ty === 'Q').length + '</td><td>' + p.a.filter(a => a.ty === 'M' || a.ty === 'H').length + '</td><td>' + p.a.filter(a => a.e === '#').length + '</td><td>' + p.a.filter(a => a.e === '=').length + '</td><td>' + (top.length ? top.map(t => 'bölge ' + t + ' (' + pct(z[t], p.a.filter(a => a.ez).length) + ')').join(', ') : '–') + '</td></tr>'; }).join('') + '</table></div></div>';
+  // servis yönleri: atıldığı yere göre oklarla
+  const svg_ = [['1', 'SAĞDAN (1)'], ['6', 'ORTADAN (6)'], ['5', 'SOLDAN (5)']].map(o => [o, D.Sv.filter(a => a.ez && svOf(a.sz) === o[0])]).filter(x => x[1].length >= 3);
+  if (svg_.length) h += '<div class="card"><h2>Servis yönleri<span>nereden atıp nereye gönderiyorlar</span></h2><div class="hcs">' + svg_.map(x => '<div class="hc"><div class="h">' + x[0][1] + '<span>' + x[1].length + ' servis • ' + x[1].filter(a => a.e === '#').length + ' as • ' + x[1].filter(a => a.e === '=').length + ' hata</span></div>' + arrowCourt(x[1], 'S', 'Servis yönü ' + x[0][1]) + '</div>').join('') +
+    '</div><div class="mut" style="margin-top:6px">Alttaki yarı saha rakibin, üstteki bizim sahamız; ok servisin atıldığı yerden çıkar. Ok kalınlığı: o yöne giden servis payı  •  kutu: pay, altında servis sayısı ve as  •  en çok gelen bölge lacivert kutu.</div></div>';
   // karşılama
   const rc = by(D.Rc).filter(p => p.a.length >= 3);
   h += '<div class="card"><h2>Karşılayanlar<span>servisi kime atmalı?</span></h2><div class="scroll"><table class="t ctr"><tr><th>Oyuncu</th><th>Karşılama</th><th>Poz % (# +)</th><th>Mük % (#)</th><th>Kötü (− /)</th><th>Hata (=)</th></tr>' +
@@ -2231,7 +2305,7 @@ document.addEventListener('click', async e => {
   const tf = t.closest('[data-tf]'); if (tf) { TF = tf.getAttribute('data-tf'); route(); return; }
   const trk = t.closest('[data-trk]'); if (trk) { AN.opp = trk.getAttribute('data-trk'); AN.g = TF && TF !== '-' ? TF : ''; location.hash = '#analiz/rakip'; return; }
   const ang = t.closest('[data-ang]'); if (ang) { AN.g = ang.getAttribute('data-ang'); viewAnaliz(AN.tab); return; }
-  if (t.closest('[data-anall]') || t.closest('[data-annone]')) { const on = !!t.closest('[data-anall]'); (AN.P || []).filter(x => AN.tab === 'rakip' || !isRakip(x.m)).forEach(x => { if (on) delete AN.off[x.m.id]; else AN.off[x.m.id] = true; }); viewAnaliz(AN.tab); return; }
+  if (t.closest('[data-anall]') || t.closest('[data-annone]')) { const on = !!t.closest('[data-anall]'); (AN.P || []).filter(x => AN.tab !== 'sezon' || !isRakip(x.m)).forEach(x => { if (on) delete AN.off[x.m.id]; else AN.off[x.m.id] = true; }); viewAnaliz(AN.tab); return; }
   const anph = t.closest('[data-anph]'); if (anph) { AN.ph = anph.getAttribute('data-anph'); renderRakip(); return; }
   const anq = t.closest('[data-anq]'); if (anq) { AN.q = anq.getAttribute('data-anq'); renderRakip(); return; }
   const paz = t.closest('[data-paz]'); if (paz) { PROF.az = paz.getAttribute('data-paz'); renderProfile(); return; }

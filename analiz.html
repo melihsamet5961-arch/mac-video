@@ -852,13 +852,30 @@ window.addEventListener('drop', function (e) {
 });
 restore();
 render();
+/* aynı takımın farklı yazılışlarını birleştir (DÜZCE BELEDİYE SPOR / DUZCE BLD / 2026-2027 ARKAS SPOR) — sitedeki Takımlar sekmesiyle aynı kural */
+var TR_MAP = { 'Ç': 'C', 'Ğ': 'G', 'İ': 'I', 'I': 'I', 'Ö': 'O', 'Ş': 'S', 'Ü': 'U', 'Â': 'A', 'Î': 'I', 'Û': 'U' };
+function tKey(n) {
+  var a = String(n || '').toLocaleUpperCase('tr-TR').replace(/[ÇĞİIÖŞÜÂÎÛ]/g, function (c) { return TR_MAP[c]; }).replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  var b = a.replace(/\b(SPOR|SK|KULUBU|KULUP|BELEDIYE|BELEDIYESI|BLD|LISESI|LIG|ERKEK|ERKEKLER|AKADEMI|AKADEMISI|GENCLIK)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  return b || a;
+}
+function tShow(n) { return String(n || '').replace(/\b\d{2,4}\s*[-\/]\s*\d{2,4}\b/g, ' ').replace(/\s+/g, ' ').trim() || n; }
+function canonTeams(ms) {
+  var c = {};
+  ms.forEach(function (m) { [m.home.name, m.away.name].forEach(function (n) { var k = tKey(n); (c[k] = c[k] || {})[n] = (c[k][n] || 0) + 1; }); });
+  var nm = {};
+  Object.keys(c).forEach(function (k) { nm[k] = tShow(Object.keys(c[k]).sort(function (a, b) { return c[k][b] - c[k][a]; })[0]); });
+  ms.forEach(function (m) { m.home.name = nm[tKey(m.home.name)]; m.away.name = nm[tKey(m.away.name)]; });
+}
 /* site içinden maç yükleme */
 window.KA_load = function (list, team) {
   var ms = [];
   list.forEach(function (x) { try { ms.push(KE.parseDVW(x.text, x.name)); } catch (e) {} });
+  canonTeams(ms);
   ms.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
   S.matches = ms; S.off = {};
-  var ts = teams(); S.team = team && ts.some(function (t) { return t.name === team; }) ? team : (ts.length ? ts[0].name : null);
+  var ts = teams(), want = team ? tKey(team) : '', hit = want && ts.filter(function (t) { return tKey(t.name) === want; })[0];
+  S.team = hit ? hit.name : (ts.length ? ts[0].name : null);
   render();
 };
 if (EMB && window.parent !== window) {
