@@ -246,12 +246,22 @@ details.adv>div,details.adv>.two{margin-bottom:8px}
 .mc2 .nv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;color:var(--lt);font-size:13px}
 .mc2 .rs{position:absolute;right:10px;bottom:8px;z-index:1;font-size:26px;font-weight:700;color:#fff;letter-spacing:.02em;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .mc2 .rs::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:4px}
-.mc2 .rs.w::before{background:#4ADE80}.mc2 .rs.l::before{background:#F87171}
+.mc2 .rs.w::before{background:#4ADE80}.mc2 .rs.l::before{background:#F87171}.mc2 .rs.n::before{background:#C9CED6}
+.mc2 .nw{position:absolute;right:10px;top:9px;z-index:1;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:.05em}
+.nwc{display:inline-block;vertical-align:4px;margin-left:8px;background:var(--red);color:#fff;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:10px}
 .mc2 .bd{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column;gap:6px}
 .mc2 .tt{font-weight:700;color:var(--navy);font-size:15.5px;line-height:1.25}
 .mc2 .ss{display:flex;gap:4px;flex-wrap:wrap}
 .mc2 .ss span{font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px;background:var(--gbg);color:var(--mut)}
 .mc2 .ss span.w{background:#E8F5EC;color:#15803D}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.tcard{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:4px;background:#fff;color:var(--navy);text-decoration:none;transition:box-shadow .15s,transform .15s}
+.tcard:hover{box-shadow:0 4px 12px rgba(28,34,48,.15);transform:translateY(-1px)}
+.tcard b{font-size:15px;line-height:1.25}
+.tcard .n{font-size:26px;font-weight:700;line-height:1.1}
+.tcard .n small{font-size:13px;font-weight:600;color:var(--mut)}
+.tcard .mut{font-size:12.5px}
+.tres{font-weight:700}.tres.w{color:#15803D}.tres.l{color:#C8102E}
 .mc2 .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
 .obanner{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:var(--navy);color:#fff;text-decoration:none;padding:12px 16px;border-left:5px solid var(--red);margin-bottom:14px;border-radius:4px}
 .obanner span{color:var(--lt);font-size:13.5px}
@@ -433,7 +443,7 @@ table.t tr.tot td{background:var(--gbg);font-weight:700;border-top:2px solid var
 <body>
 <div id="app"><div class="empty">Yükleniyor…</div></div>
 <footer class="imza"><small>CREATED BY</small><b>Melih Uysal</b></footer>
-<input type="file" id="fDvw" accept=".dvw" hidden>
+<input type="file" id="fDvw" accept=".dvw" hidden><input type="file" id="fDvw2" accept=".dvw" hidden>
 <div id="toast"></div>
 <div id="tip"></div>
 <script>
@@ -561,6 +571,25 @@ function renderBlocked(text, wait) {
 }
 
 /* ---------- layout ---------- */
+/* YENİ etiketi (sporcu): son NEWDAYS günde eklenmiş ve sporcunun henüz açmadığı maç */
+const NEWDAYS = 30;
+let SEEN = null;
+const seenKey = () => 'mv_seen_' + (ME && ME.p ? ME.p.id : '');
+async function loadSeen() {
+  if (isCoach()) { SEEN = null; return; }
+  const s = new Set(lsGet(seenKey(), []));
+  try {
+    const { data, error } = await sb.from('activity').select('match_id').eq('user_id', ME.p.id).in('kind', ['match', 'report']).limit(5000);
+    if (!error) (data || []).forEach(a => { if (a.match_id) s.add(a.match_id); });
+  } catch (e) {}
+  SEEN = s;
+}
+function markSeen(id) {
+  if (isCoach() || !id) return;
+  if (SEEN) SEEN.add(id);
+  const a = lsGet(seenKey(), []); if (a.indexOf(id) < 0) { a.push(id); lsSet(seenKey(), a.slice(-500)); }
+}
+const isNew = m => !!SEEN && !isCoach() && !SEEN.has(m.id) && !!m.created_at && Date.now() - new Date(m.created_at).getTime() < NEWDAYS * 864e5;
 const isCoach = () => !!(ME && ME.p && (ME.p.role === 'coach' || ME.p.role === 'admin'));   // personel (yönetici + antrenör)
 const isAdmin = () => !!(ME && ME.p && ME.p.role === 'admin');
 let pendingCount = 0;
@@ -575,6 +604,8 @@ function route() {
   if (h === 'profil') return viewProfile(ME.p.id);
   const pf = /^profil\/([\w-]+)$/.exec(h); if (pf && (isCoach() || pf[1] === ME.p.id)) return viewProfile(pf[1]);
   const an = /^analiz(?:\/(\w+))?$/.exec(h); if (an && isCoach()) return viewAnaliz(an[1] || 'sezon');
+  if (h === 'takimlar') return viewTeams();
+  const tk = /^takim\/(.+)$/.exec(h); if (tk) { let k = tk[1]; try { k = decodeURIComponent(k); } catch (e) {} return viewTeam(k); }
   if (h === 'oyuncular' && isAdmin()) return viewPlayers();
   if (h === 'gruplar' && isCoach()) return viewGroups();
   const gp = /^grup\/([\w-]+)$/.exec(h);
@@ -595,7 +626,7 @@ async function viewHome() {
   shell('home', '<div class="empty">Yükleniyor…</div>');
   try {
     await loadPending();
-    await loadGroups();
+    await Promise.all([loadGroups(), loadSeen()]);
     const { data: msAll, error } = await selectMatches();
     if (error) throw error;
     await fillSets(msAll);
@@ -617,13 +648,93 @@ async function viewHome() {
       const secs = GR.map(g => [g.name, msAll.filter(m => m.group_id === g.id)]).filter(x => x[1].length);
       const rest = msAll.filter(m => !m.group_id || !GR.some(g => g.id === m.group_id));
       if (rest.length) secs.push([secs.length ? 'Diğer maçlar' : '', rest]);
-      shell('home', '<h1 style="margin:4px 0 12px">Maçlarım</h1>' + (ODEV_N ? '<a class="obanner" href="#odev"><b>' + ODEV_N + ' ödevin var</b><span>Antrenörünün gönderdiği klipleri izle ›</span></a>' : '') +
+      const nNew = msAll.filter(isNew).length;
+      shell('home', '<h1 style="margin:4px 0 12px">Maçlarım' + (nNew ? '<span class="nwc">' + nNew + ' yeni</span>' : '') + '</h1>' + (ODEV_N ? '<a class="obanner" href="#odev"><b>' + ODEV_N + ' ödevin var</b><span>Antrenörünün gönderdiği klipleri izle ›</span></a>' : '') +
         (msAll.length ? secs.map(x => (x[0] ? '<h2 style="margin-top:14px">' + esc(x[0]) + '<span>' + x[1].length + ' maç</span></h2>' : '') +
         '<div class="mlist2">' + x[1].map(m => matchCard(m)).join('') + '</div>').join('')
         : '<div class="card empty">Henüz sana açılmış maç yok. Antrenör maç paylaştığında burada görünecek.</div>'));
     }
   } catch (e) { $('main').innerHTML = '<div class="card">Hata: ' + esc(errTR(e)) + '</div>'; }
 }
+/* ---------- takımlar (antrenör) ---------- */
+let TF = '';   // takımlar sayfası grup filtresi
+const TGEN = /\b(SPOR|SK|KULUBU|KULUP|BELEDIYE|BELEDIYESI|BLD|LISESI|LIG|ERKEK|ERKEKLER|AKADEMI|AKADEMISI|GENCLIK)\b/g;
+const tKey = n => { const a = norm(n), b = a.replace(TGEN, ' ').replace(/\s+/g, ' ').trim(); return b || a; };   // aynı takımın farklı yazılışlarını birleştirir
+const tShow = n => String(n || '').replace(/\b\d{2,4}\s*[-\/]\s*\d{2,4}\b/g, ' ').replace(/\s+/g, ' ').trim() || n;   // sezon yılını (2026-2027) atar
+async function teamData() {
+  await Promise.all([loadGroups(), SEEN || isCoach() ? null : loadSeen()]);
+  const { data, error } = await selectMatches(); if (error) throw error;
+  const msAll = data || [];
+  if (TF && TF !== '-' && !GR.some(g => g.id === TF)) TF = '';
+  const ms = msAll.filter(m => !TF || (TF === '-' ? !m.group_id : m.group_id === TF));
+  let T = {}; try { T = await getDvws(ms.map(m => m.id)); } catch (e) {}
+  const TM = {};
+  ms.forEach(m => {
+    let sides = null, dv = false;
+    if (T[m.id]) try { const d = pdOf(m.id, T[m.id]); if (d.home && d.away && d.home.name && d.away.name) { sides = [{ name: d.home.name, sets: d.home.sets }, { name: d.away.name, sets: d.away.sets }]; dv = true; } } catch (e) {}
+    if (!sides) { const p = (m.title || '').split(/\s+[–—-]\s+/); if (p.length === 2 && p[0].trim() && p[1].trim()) sides = p.map(n => ({ name: n.trim() })); }
+    if (!sides) return;
+    sides.forEach((s, i) => {
+      const k = tKey(s.name); if (!k) return;
+      const o = sides[1 - i], q = TM[k] = TM[k] || { k, names: {}, ms: [], W: 0, L: 0, last: '', dv: false };
+      if (q.ms.some(x => x.m.id === m.id)) return;
+      q.names[s.name] = (q.names[s.name] || 0) + 1; if (dv) q.dv = true;
+      const res = s.sets != null && o.sets != null && s.sets !== o.sets ? (s.sets > o.sets ? 'W' : 'L') : '';
+      if (res) q[res]++;
+      q.ms.push({ m, opp: o.name, res, sc: s.sets != null && o.sets != null ? s.sets + '–' + o.sets : '', side: dv ? (i ? 'dep' : 'ev') : '' });
+      if ((m.match_date || '') > q.last) q.last = m.match_date || '';
+    });
+  });
+  Object.values(TM).forEach(q => { q.raw = Object.keys(q.names).sort((a, b) => q.names[b] - q.names[a])[0]; q.name = tShow(q.raw); });
+  return { msAll, ms, TM };
+}
+function tChips(msAll) {
+  if (!GR.length) return '';
+  return '<div class="chips" style="margin-bottom:12px"><span class="chip' + (!TF ? ' on' : '') + '" data-tf="">Tümü<small>' + msAll.length + '</small></span>' +
+    GR.map(g => '<span class="chip' + (TF === g.id ? ' on' : '') + '" data-tf="' + g.id + '">' + esc(g.name) + '<small>' + msAll.filter(m => m.group_id === g.id).length + '</small></span>').join('') +
+    (isAdmin() ? '<span class="chip' + (TF === '-' ? ' on' : '') + '" data-tf="-">Grupsuz<small>' + msAll.filter(m => !m.group_id).length + '</small></span>' : '') + '</div>';
+}
+const tRec = q => q.W + q.L ? '<span class="tres w">' + q.W + 'G</span> – <span class="tres l">' + q.L + 'M</span>' : '';
+async function viewTeams() {
+  shell('tm', '<div class="empty">Yükleniyor…</div>');
+  try {
+    const { msAll, ms, TM } = await teamData();
+    const L = Object.values(TM).sort((a, b) => b.ms.length - a.ms.length || a.name.localeCompare(b.name, 'tr'));
+    $('main').innerHTML = '<div class="card"><h2>Takımlar<span>' + L.length + ' takım  •  ' + ms.length + ' maç</span></h2>' + tChips(msAll) +
+      (L.length > 8 ? '<input type="text" id="tQ" placeholder="Takım ara…" autocomplete="off" style="margin-bottom:12px">' : '') +
+      (L.length ? '<div class="tlist">' + L.map(q => '<a class="tcard" href="#takim/' + encodeURIComponent(q.k) + '" data-tq="' + esc(q.k + ' ' + norm(q.raw)) + '"><b>' + esc(q.name) + '</b>' +
+        '<span class="n">' + q.ms.length + '<small> maç</small></span><span class="mut">' + (tRec(q) ? tRec(q) + '  •  ' : '') + 'son: ' + esc(fdate(q.last)) + '</span></a>').join('') + '</div>' +
+        (isCoach() ? '<div class="mut" style="margin-top:10px">Takım adları .dvw dosyasından alınır; aynı takımın farklı yazılışları (SPOR, BELEDİYE, ERKEKLER, sezon yılı vb.) tek takımda birleşir. G – M o takımın kendi sonucudur.</div>' : '')
+        : '<div class="empty">' + (isCoach() ? 'Bu seçimde maç yok.' : 'Sana açılmış maç yok.') + '</div>') + '</div>';
+  } catch (e) { $('main').innerHTML = '<div class="card">Hata: ' + esc(errTR(e)) + '</div>'; }
+}
+async function viewTeam(k) {
+  shell('tm', '<div class="empty">Yükleniyor…</div>');
+  try {
+    const { msAll, TM } = await teamData();
+    const q = TM[k], back = '<div style="margin:2px 0 10px"><a class="btn sm ghost" href="#takimlar">‹ Takımlar</a></div>';
+    if (!q) { $('main').innerHTML = back + '<div class="card">' + tChips(msAll) + '<div class="empty">Bu seçimde bu takımın maçı yok.</div></div>'; return; }
+    const list = q.ms.slice().sort((a, b) => (b.m.match_date || '').localeCompare(a.m.match_date || ''));
+    $('main').innerHTML = back + '<div class="card"><h2>' + esc(q.name) + '<span>' + q.ms.length + ' maç' + (tRec(q) ? '  •  ' + tRec(q) : '') + '</span></h2>' + tChips(msAll) +
+      (q.dv && isCoach() ? '<div style="margin:-2px 0 12px"><button class="btn sm ghost" data-trk="' + esc(q.k) + '">Rakip analizinde aç ›</button></div>' : '') +
+      '<div class="mlist2">' + list.map(x => matchCard(x.m, { foot: '<div class="ft"><span>' + (x.res ? '<b class="tres ' + (x.res === 'W' ? 'w' : 'l') + '">' + x.sc + (x.res === 'W' ? ' galibiyet' : ' mağlubiyet') + '</b>  •  ' : '') +
+        (x.m.group_id ? esc(gName(x.m.group_id)) : '<i>grupsuz</i>') + '</span>' + (x.side ? '<a class="btn sm ghost" href="#mac/' + x.m.id + '/klip/' + x.side + '">Klipleri</a>' : '') + '</div>' })).join('') + '</div></div>';
+  } catch (e) { $('main').innerHTML = '<div class="card">Hata: ' + esc(errTR(e)) + '</div>'; }
+}
+
+/* rakip maçı: içinde bizim takımın olmadığı maç (ör. Galatasaray – Düzce). team_name boş kaydedilir;
+   sezon raporuna, oyuncu profillerine ve "kendi kliplerim"e girmez, sadece Takımlar ve Rakip analizinde kullanılır */
+const OURRE = /TVF|T[ÜU]RK[İI]YE|TURKIYE|TURKEY/i;
+const isRakip = m => !!m && !m.team_name;
+const teamOpts = (d, our) => [d.home.name, d.away.name].map(n => '<option value="' + esc(n) + '"' + (n === our ? ' selected' : '') + '>' + esc(n) + '</option>').join('') +
+  '<option value=""' + (!our ? ' selected' : '') + '>— ikisi de değil (rakip maçı) —</option>';
+function teamPatch(d, team) {   // bizim takıma göre skor ve setler; rakip maçında ev sahibine göre
+  const away = !!team && team === d.away.name, me = away ? d.away : d.home, op = away ? d.home : d.away;
+  const p = { team_name: team || '', score: me.sets + '–' + op.sets };
+  if (SETS_OK) p.sets = setsStr(d, team || '');
+  return p;
+}
+
 let NEW = null;   // yeni maç taslağı
 let HF = '';      // maç listesi grup filtresi
 let AF = '';      // aktivite grup filtresi
@@ -633,7 +744,7 @@ function newMatchCard() {
     '<button class="btn red" data-act="pickdvw">.dvw dosyası seç</button></div></div>';
   const d = NEW.d, our = NEW.team;
   h += '<div class="mut" style="margin-bottom:6px">' + esc(NEW.file) + '  •  ' + esc(fdate(d.date)) + '  •  ' + d.acts.length + ' kayıt</div>' +
-    '<div class="row"><div><label class="f" for="nTeam">BİZİM TAKIM</label><select class="in" id="nTeam">' + [d.home.name, d.away.name].map(n => '<option' + (n === our ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>' +
+    '<div class="row"><div><label class="f" for="nTeam">BİZİM TAKIM</label><select class="in" id="nTeam">' + teamOpts(d, our) + '</select></div>' +
     '<div><label class="f" for="nTitle">MAÇ ADI</label><input type="text" id="nTitle" value="' + esc(NEW.title) + '"></div></div>' +
     (GR_OK ? (() => { const lg = lsGet('mv_lastgroup', ''), sel = GR.some(g => g.id === lg) ? lg : '';
       if (!isAdmin() && !GR.length) return '<div class="err">Sana atanmış bir grup yok. Maç ekleyebilmek için yöneticinin seni bir gruba ataması gerekiyor.</div>';
@@ -652,7 +763,7 @@ async function pickDvw(file) {
   try {
     const text = decode(await file.arrayBuffer()), d = parseDV(text);
     const names = [d.home.name, d.away.name];
-    const our = names.find(n => /TVF/i.test(n)) || names[0];
+    const our = names.find(n => OURRE.test(n)) || '';   // bizim takım yoksa rakip maçı
     NEW = { file: file.name, text, d, team: our, title: defaultTitle(d, our) };
     $('main').firstElementChild.outerHTML = newMatchCard();
   } catch (e) { toast(file.name + ': ' + e.message); }
@@ -664,18 +775,50 @@ function ytId(s) {
 async function saveNew(btn) {
   const d = NEW.d, team = $('nTeam').value, yt = ytId($('nYt').value);
   if (yt === undefined) { toast('YouTube linki anlaşılamadı'); return; }
-  const me = team === d.home.name ? d.home : d.away, op = team === d.home.name ? d.away : d.home;
   btn.disabled = true;
   const gid = $('nGroup') ? $('nGroup').value : '';
-  const row = { match_date: d.date, title: $('nTitle').value.trim() || defaultTitle(d), team_name: team, score: me.sets + '–' + op.sets, youtube_id: yt || null, dvw: NEW.text };
+  const row = Object.assign({ match_date: d.date, title: $('nTitle').value.trim() || defaultTitle(d), youtube_id: yt || null, dvw: NEW.text }, teamPatch(d, team));
   if (gid) row.group_id = gid;
-  if (SETS_OK) row.sets = setsStr(d, team);
   const { data, error } = await sb.from('matches').insert(row).select('id').single();
   btn.disabled = false;
   if (error) { toast('Kaydedilemedi: ' + errTR(error)); return; }
   if ($('nGroup')) lsSet('mv_lastgroup', gid);
   NEW = null; toast(gid ? 'Maç eklendi. "' + gName(gid) + '" grubundaki oyuncular maçı görebilir.' : 'Maç eklendi. Şimdi hangi oyuncuların göreceğini seç.');
   location.hash = '#mac/' + data.id + '/izin';
+}
+
+/* ---------- .dvw değiştir (yönetici) ---------- */
+async function replaceDvw(M, file) {
+  let text, d;
+  try { text = decode(await file.arrayBuffer()); d = parseDV(text); } catch (e) { toast(file.name + ': ' + e.message); return; }
+  const r = M.row, od = M.d, names = [d.home.name, d.away.name];
+  const our = isRakip(r) ? '' : names.find(n => n === r.team_name) || names.find(n => tKey(n) === tKey(r.team_name)) || names.find(n => OURRE.test(n)) || '';
+  const custom = r.title !== defaultTitle(od, r.team_name);   // maç adı elle yazılmışsa korunur
+  const warn = [];
+  if (d.date && r.match_date && d.date !== r.match_date) warn.push('tarih farklı (' + fdate(r.match_date) + ' → ' + fdate(d.date) + ')');
+  if (d.home.sets + d.away.sets !== od.home.sets + od.away.sets) warn.push('set skoru farklı (' + od.home.sets + '–' + od.away.sets + ' → ' + d.home.sets + '–' + d.away.sets + ')');
+  dialog('.dvw dosyasını değiştir',
+    '<div class="mut" style="margin-bottom:10px">' + esc(file.name) + '  •  ' + d.acts.length + ' kayıt</div>' +
+    '<table class="t" style="margin-bottom:10px"><tr><th></th><th>Ev sahibi</th><th>Deplasman</th></tr>' +
+    '<tr><td class="mut">Şu an</td><td>' + esc(od.home.name) + '</td><td>' + esc(od.away.name) + '</td></tr>' +
+    '<tr><td class="mut">Yeni</td><td><b>' + esc(d.home.name) + '</b></td><td><b>' + esc(d.away.name) + '</b></td></tr></table>' +
+    (warn.length ? '<div class="err" style="margin-bottom:10px">Dikkat: ' + esc(warn.join(', ')) + '. Doğru dosya olduğundan emin ol.</div>' : '') +
+    '<label class="f" for="rTeam">BİZİM TAKIM</label><select class="in" id="rTeam">' + teamOpts(d, our) + '</select>' +
+    '<label class="f" for="rTitle" style="margin-top:10px;display:block">MAÇ ADI</label><input type="text" id="rTitle" value="' + esc(custom ? r.title : defaultTitle(d, our)) + '">',
+    async () => {
+      const team = $('rTeam').value;
+      const patch = Object.assign({ dvw: text, title: $('rTitle').value.trim() || defaultTitle(d, team), created_at: new Date().toISOString() }, teamPatch(d, team));
+      if (d.date) patch.match_date = d.date;
+      const { data, error } = await sb.from('matches').update(patch).eq('id', r.id).select('id,created_at');
+      if (error) return dErr('Kaydedilemedi: ' + errTR(error));
+      if (!data || !data.length) return dErr('Kaydedilemedi: bu maçı değiştirme yetkin yok.');
+      const c = { v: data[0].created_at || patch.created_at, t: text };
+      MVER[r.id] = c.v; DV[r.id] = c; idbPut(r.id, c);
+      delete MC[r.id]; delete RC[r.id]; delete PD[r.id];
+      toast('Yeni .dvw kaydedildi. Klipler ve rapor yeni dosyadan geliyor.');
+      setTimeout(route, 0);
+      return true;
+    }, 'Değiştir');
 }
 
 /* ---------- players (coach) ---------- */
@@ -723,8 +866,12 @@ async function selectMatches() {
   let r = await sb.from('matches').select(MBASE + (SETS_OK ? ',sets' : '')).order('match_date', { ascending: false });
   if (r.error && SETS_OK && /sets/.test(r.error.message || '')) { SETS_OK = false; r = await sb.from('matches').select(MBASE).order('match_date', { ascending: false }); }
   if (r.error && /group_id/.test(r.error.message || '')) r = await sb.from('matches').select('id,match_date,title,team_name,score,youtube_id,created_at').order('match_date', { ascending: false });
+  noteVer(r.data);
   return r;
 }
+/* .dvw sürümü: maçın created_at alanı. .dvw değiştirilince güncellenir, böylece herkesin tarayıcısındaki eski dosya yenilenir */
+const MVER = {};
+const noteVer = rows => (rows || []).forEach(r => { if (r && r.id) MVER[r.id] = r.created_at || ''; });
 /* .dvw önbelleği (tarayıcıda saklanır, maç her açılışta yeniden indirilmez) */
 const DV = {};
 let idbP = null;
@@ -737,17 +884,22 @@ async function idbPut(k, v) { const db = await idb(); if (!db) return; try { db.
 async function idbClear() { for (const k in DV) delete DV[k]; const db = await idb(); if (!db) return; try { db.transaction('dvw', 'readwrite').objectStore('dvw').clear(); } catch (e) {} }
 async function getDvws(ids) {
   const out = {}, miss = [];
-  for (const id of ids) { if (DV[id]) { out[id] = DV[id]; continue; } const v = await idbGet(id); if (v) out[id] = DV[id] = v; else miss.push(id); }
+  for (const id of ids) {
+    const v = MVER[id] || '';
+    if (DV[id] && DV[id].v === v) { out[id] = DV[id].t; continue; }
+    const c = await idbGet(id);
+    if (c && typeof c === 'object' && c.v === v && c.t) { DV[id] = c; out[id] = c.t; } else miss.push(id);
+  }
   for (let i = 0; i < miss.length; i += 12) {
-    const { data, error } = await sb.from('matches').select('id,dvw').in('id', miss.slice(i, i + 12));
+    const { data, error } = await sb.from('matches').select('id,dvw,created_at').in('id', miss.slice(i, i + 12));
     if (error) throw error;
-    (data || []).forEach(r => { if (r.dvw) { out[r.id] = DV[r.id] = r.dvw; idbPut(r.id, r.dvw); } });
+    (data || []).forEach(r => { if (r.dvw) { const c = { v: r.created_at || '', t: r.dvw }; MVER[r.id] = c.v; out[r.id] = r.dvw; DV[r.id] = c; idbPut(r.id, c); } });
   }
   return out;
 }
 const RC = {}, PD = {};   // rapor ve ayrıştırma önbelleği (maç id)
-const repOf = (id, text) => RC[id] || (RC[id] = dvReport(text));
-const pdOf = (id, text) => PD[id] || (PD[id] = parseDV(text));
+const repOf = (id, text) => (RC[id] && RC[id].t === text) ? RC[id].r : (RC[id] = { t: text, r: dvReport(text) }).r;
+const pdOf = (id, text) => (PD[id] && PD[id].t === text) ? PD[id].d : (PD[id] = { t: text, d: parseDV(text) }).d;
 function setsStr(d, team) { const away = team === d.away.name; return d.sets.map(x => { const q = x.split('-'); return away ? q[1] + '-' + q[0] : q[0] + '-' + q[1]; }).join(' '); }
 const NOGRP = '<div class="card">Gruplar için önce <b>gruplar.sql</b> dosyasının Supabase\'de çalıştırılması gerekiyor.</div>';
 async function viewGroups() {
@@ -773,7 +925,8 @@ async function viewGroup(id) {
   const G = {}; (gm || []).forEach(x => { G[x.user_id] = x; });
   const gms = (ms || []).filter(m => m.group_id === id);
   let roster = {};
-  if (gms.length) { try { const M = await getMatch(gms[0].id); roster = M.d.pl[M.side]; } catch (e) {} }
+  const gm0 = gms.find(m => !isRakip(m));
+  if (gm0) { try { const M = await getMatch(gm0.id); roster = M.d.pl[M.side]; } catch (e) {} }
   const players = (ps || []).filter(p => p.role === 'player');
   let coachCard = '';
   if (isAdmin()) {
@@ -813,12 +966,13 @@ async function getMatch(id) {
   if (error && SETS_OK && /sets/.test(error.message || '')) { SETS_OK = false; ({ data, error } = await sb.from('matches').select(MBASE + ',offset_sec').eq('id', id).maybeSingle()); }
   if (error) throw error;
   if (!data) throw new Error('Maç bulunamadı ya da bu maçı görme iznin yok.');
+  noteVer([data]);
   data.dvw = (await getDvws([id]))[id];
   if (!data.dvw) throw new Error('Maç dosyası okunamadı.');
   const d = pdOf(id, data.dvw);
   const side = data.team_name === d.home.name ? '*' : data.team_name === d.away.name ? 'a' : '*';
   let forma = 0;
-  if (!isCoach()) {
+  if (!isCoach() && !isRakip(data)) {   // rakip maçında oyuncunun forması aranmaz (kendi klibi yok)
     const { data: a } = await sb.from('match_access').select('forma').eq('match_id', id).eq('user_id', ME.p.id).maybeSingle(); forma = (a && a.forma) || 0;
     if (!forma && data.group_id) { const { data: g } = await sb.from('group_members').select('forma').eq('group_id', data.group_id).eq('user_id', ME.p.id).maybeSingle(); forma = (g && g.forma) || 0; }
   }
@@ -833,7 +987,7 @@ async function viewMatch(id, tab, arg) {
   $('main').innerHTML = '<div class="mh"><div><div class="t">' + esc(d.home.name) + '<em>' + d.home.sets + '–' + d.away.sets + '</em>' + esc(d.away.name) + '</div>' +
     '<div class="s">' + esc(fdate(r.match_date)) + '  •  ' + esc(r.title) + '</div></div><div class="sets">' + d.sets.map((s, i) => '<span>' + (i + 1) + '. set ' + esc(s.replace('-', '–')) + '</span>').join('') + '</div></div>' +
     '<div class="mt">' + tabs.map(t => '<a href="#mac/' + id + '/' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</div><div id="tb"></div>';
-  logAct(tab === 'rapor' ? 'report' : 'match', { match_id: id });
+  logAct(tab === 'rapor' ? 'report' : 'match', { match_id: id }); markSeen(id);
   if (tab === 'rapor') $('tb').innerHTML = reportHTML(M);
   else if (tab === 'izin') viewAccess(M);
   else if (tab === 'karsilama') kaMount($('tb'), [M.row], M.row.team_name);
@@ -1000,6 +1154,8 @@ async function viewAccess(M) {
   const opts = (sel) => '<option value="0">— forma seç —</option>' + Object.keys(roster).map(Number).sort((a, b) => a - b).map(f => '<option value="' + f + '"' + (f === sel ? ' selected' : '') + '>#' + f + '  ' + esc(roster[f]) + '</option>').join('');
   tb.innerHTML = '<div class="card"><h2>Video</h2><div class="row"><div><label class="f" for="aYt">YOUTUBE LİNKİ</label><input type="url" id="aYt" value="' + (M.row.youtube_id ? 'https://youtu.be/' + esc(M.row.youtube_id) : '') + '" placeholder="https://youtu.be/..."></div>' +
     '<button class="btn" data-act="saveyt">Kaydet</button></div><div class="mut" style="margin-top:6px">Video kaydırması (± saniye) Klipler sekmesinde ayarlanır ve herkes için kaydedilir. Şu an: ' + (M.row.offset_sec || 0).toFixed(1) + ' s</div></div>' +
+    '<div class="card"><h2>Bizim takım</h2><div class="row"><div><label class="f" for="aTeam">BU MAÇTA BİZİM TAKIM</label><select class="in" id="aTeam">' + teamOpts(M.d, M.row.team_name) + '</select></div></div>' +
+      '<div class="mut" style="margin-top:6px">Bizim oynamadığımız maçlarda (ör. iki rakibin maçı) <b>ikisi de değil</b> seç. O maç sezon raporuna ve oyuncu istatistiklerine girmez, sadece Takımlar ve Rakip analizinde kullanılır.</div></div>' +
     (GR_OK ? '<div class="card"><h2>Grup</h2><div class="row"><div><label class="f" for="aGroup">BU MAÇ HANGİ GRUBUN?</label><select class="in" id="aGroup">' + (isAdmin() ? '<option value="">— grup yok —</option>' : '') +
       GR.map(g => '<option value="' + g.id + '"' + (g.id === gid ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('') + '</select></div></div>' +
       '<div class="mut" style="margin-top:6px">' + (gid ? 'Bu grubun ' + Object.keys(GMB).length + ' üyesi maçı otomatik görür. Gruba üye eklemek için <a href="#grup/' + gid + '">grup sayfasına</a> git.' : 'Grup seçersen o grubun bütün üyeleri maçı otomatik görür.') + '</div></div>' : '') +
@@ -1012,6 +1168,8 @@ async function viewAccess(M) {
         return '<tr><td><input type="checkbox" class="sw" data-acc="' + p.id + '"' + (a ? ' checked' : '') + '></td><td><b>' + esc(p.full_name) + '</b><div class="mut">' + esc(p.email) + '</div></td>' +
           '<td><select data-fo="' + p.id + '">' + opts(f) + '</select>' + (!a && f ? ' <span class="mut">tahmin</span>' : '') + '</td></tr>'; }).join('') + '</table></div>'
       : '<div class="empty">Onaylı oyuncu yok. Oyuncular kayıt olup sen "Oyuncular" sayfasından onayladığında burada listelenir.</div>') + '</div>' +
+    '<div class="card"><h2>.dvw dosyasını değiştir</h2><div class="row"><div class="mut">Takım adlarını ya da scout hatalarını DataVolley\'de düzelttiysen yeni .dvw dosyasını buradan yükle. Video, grup, izinler ve video kaydırması aynen kalır.<br>Şu anki dosya: <b>' + esc(M.d.home.name) + '</b> ' + M.d.home.sets + '–' + M.d.away.sets + ' <b>' + esc(M.d.away.name) + '</b></div>' +
+      '<button class="btn sm" data-act="repdvw">Yeni .dvw seç</button></div></div>' +
     '<div class="card"><h2>Maçı sil</h2><div class="row"><div class="mut">Maç, izinler ve rapor silinir. YouTube videosu silinmez.</div><button class="btn sm ghost" data-act="delmatch">Maçı sil</button></div></div>';
   tb.dataset.mid = M.row.id;
 }
@@ -1586,7 +1744,7 @@ async function playerSeason(uid) {
   const T = await getDvws(list.map(x => x.m.id));
   const rows = [], skipped = [], allActs = [];
   let role = 0, lib = false, dvName = '', forma = 0;
-  list.slice().sort((a, b) => (a.m.match_date || '').localeCompare(b.m.match_date || '')).forEach(x => {
+  list.filter(x => !isRakip(x.m)).sort((a, b) => (a.m.match_date || '').localeCompare(b.m.match_date || '')).forEach(x => {
     const text = T[x.m.id]; if (!text) return;
     let r, d; try { r = repOf(x.m.id, text); d = pdOf(x.m.id, text); } catch (e) { return; }
     const side = x.m.team_name === r.T.a.name ? 'a' : '*', o = side === '*' ? 'a' : '*';
@@ -1713,15 +1871,17 @@ async function viewAnaliz(tab) {
   if (!P_.length) { $('main').innerHTML = head + '<div class="card empty">Bu seçimde maç yok.</div>'; return; }
   AN.tab = tab; AN.P = P_;
   if (tab === 'rakip') { $('main').innerHTML = head + '<div id="anb"></div>'; renderRakip(); return; }
-  const sel = P_.filter(x => !AN.off[x.m.id]);
-  const chips = '<div class="card anm"><div class="lbl" style="margin-bottom:6px">MAÇLAR  ' + sel.length + ' / ' + P_.length + '  <button class="lnk sp" data-anall="1">tümü</button><button class="lnk sp" data-annone="1">hiçbiri</button></div><div class="chips">' +
-    P_.map(x => { const res = (x.m.score || ''); return '<label class="chip mch' + (AN.off[x.m.id] ? '' : ' on') + '"><input type="checkbox" data-anm="' + x.m.id + '"' + (AN.off[x.m.id] ? '' : ' checked') + '> <b>' + esc(fdate(x.m.match_date).slice(0, 5)) + '</b> ' + esc(x.m.title) + ' <small>' + esc(res) + '</small></label>'; }).join('') + '</div></div>';
+  const P2 = P_.filter(x => !isRakip(x.m)), nR = P_.length - P2.length;   // rakip maçları sezon raporuna ve karşılamaya girmez
+  if (!P2.length) { $('main').innerHTML = head + '<div class="card empty">Bu seçimde bizim takımın maçı yok' + (nR ? ' (' + nR + ' rakip maçı sadece Rakip analizinde)' : '') + '.</div>'; return; }
+  const sel = P2.filter(x => !AN.off[x.m.id]);
+  const chips = '<div class="card anm"><div class="lbl" style="margin-bottom:6px">MAÇLAR  ' + sel.length + ' / ' + P2.length + (nR ? '  <span class="mut" style="font-weight:400">(' + nR + ' rakip maçı hariç)</span>' : '') + '  <button class="lnk sp" data-anall="1">tümü</button><button class="lnk sp" data-annone="1">hiçbiri</button></div><div class="chips">' +
+    P2.map(x => { const res = (x.m.score || ''); return '<label class="chip mch' + (AN.off[x.m.id] ? '' : ' on') + '"><input type="checkbox" data-anm="' + x.m.id + '"' + (AN.off[x.m.id] ? '' : ' checked') + '> <b>' + esc(fdate(x.m.match_date).slice(0, 5)) + '</b> ' + esc(x.m.title) + ' <small>' + esc(res) + '</small></label>'; }).join('') + '</div></div>';
   $('main').innerHTML = head + chips + '<div id="anb"></div>';
   if (!sel.length) { $('anb').innerHTML = '<div class="card empty">Maç seç.</div>'; return; }
   if (tab === 'sezon') $('anb').innerHTML = seasonHTML(sel);
   else kaMount($('anb'), sel.map(x => x.m), mostTeam(sel.map(x => x.m)));
 }
-function mostTeam(ms) { const c = {}; ms.forEach(m => { c[m.team_name] = (c[m.team_name] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''; }
+function mostTeam(ms) { const c = {}; ms.filter(m => m.team_name).forEach(m => { c[m.team_name] = (c[m.team_name] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''; }
 
 /* karşılama analizi: ayrı sayfa (analiz.html) çerçeve içinde */
 function kaMount(el, ms, team) {
@@ -1742,7 +1902,7 @@ function seasonHTML(sel) {
   const PL = {}, TT = { '*': blankStat(), a: blankStat() }, rotd = { '*': {}, a: {} }, per = [], names = {};
   const kz = () => ({ pos: [0, 0, 0, 0], neg: [0, 0, 0, 0], dig: [0, 0, 0, 0] }), kor = { '*': kz(), a: kz() };
   let W = 0, L = 0, sw = 0, sl = 0, ns = 0;
-  sel.slice().sort((a, b) => (a.m.match_date || '').localeCompare(b.m.match_date || '')).forEach(x => {
+  sel.filter(x => !isRakip(x.m)).sort((a, b) => (a.m.match_date || '').localeCompare(b.m.match_date || '')).forEach(x => {
     let r; try { r = repOf(x.m.id, x.text); } catch (e) { return; }
     const s = x.m.team_name === r.T.a.name ? 'a' : '*', o = s === '*' ? 'a' : '*', n = r.sets.length;
     names[r.T[s].name] = (names[r.T[s].name] || 0) + 1; ns += n;
@@ -1780,12 +1940,12 @@ function seasonHTML(sel) {
 
 /* rakip analizi */
 function rakipData(team) {
-  const ms = AN.P.filter(x => x.d.home.name === team || x.d.away.name === team);
+  const ms = AN.P.filter(x => tKey(x.d.home.name) === team || tKey(x.d.away.name) === team);   // team: birleştirilmiş takım anahtarı (tKey)
   const sel = ms.filter(x => !AN.off[x.m.id]);
   const A = [], Sv = [], Rc = [], rl = [], names = {};
   let W = 0, L = 0, sets = 0;
   sel.forEach(x => {
-    const d = x.d, s = d.home.name === team ? '*' : 'a', o = s === '*' ? 'a' : '*';
+    const d = x.d, s = tKey(d.home.name) === team ? '*' : 'a', o = s === '*' ? 'a' : '*';
     classify(d);
     const nm = f => d.pl[s][f] || ''; const key = f => norm(nm(f)) || '#' + f;
     d.acts.forEach(a => { if (a.t !== s || a.f <= 0) return; const q = Object.assign({}, a, { key: key(a.f), m: x.m });
@@ -1808,12 +1968,14 @@ function classify(d) {
 }
 function renderRakip() {
   const P_ = AN.P, cnt = {}, ours = {};
-  P_.forEach(x => { [x.d.home.name, x.d.away.name].forEach(n => { cnt[n] = (cnt[n] || 0) + 1; }); ours[x.m.team_name] = 1; });
-  const teams = Object.keys(cnt).sort((a, b) => (!!ours[a] - !!ours[b]) || cnt[b] - cnt[a] || a.localeCompare(b, 'tr'));
+  const raw = {};   // aynı takımın farklı yazılışları (DÜZCE BELEDİYE SPOR / DUZCE BLD) tek takımda birleşir
+  P_.forEach(x => { [x.d.home.name, x.d.away.name].forEach(n => { const k = tKey(n); cnt[k] = (cnt[k] || 0) + 1; (raw[k] = raw[k] || {})[n] = (raw[k][n] || 0) + 1; }); ours[tKey(x.m.team_name)] = 1; });
+  const tn = k => tShow(Object.keys(raw[k] || {}).sort((a, b) => raw[k][b] - raw[k][a])[0] || k);
+  const teams = Object.keys(cnt).sort((a, b) => (!!ours[a] - !!ours[b]) || cnt[b] - cnt[a] || tn(a).localeCompare(tn(b), 'tr'));
   if (!AN.opp || !cnt[AN.opp]) AN.opp = teams.find(t => !ours[t]) || teams[0];
   const D = rakipData(AN.opp);
-  let h = '<div class="card"><div class="row"><div><label class="f" for="anOpp">RAKİP TAKIM</label><select class="in" id="anOpp">' + teams.map(t => '<option value="' + esc(t) + '"' + (t === AN.opp ? ' selected' : '') + '>' + esc(t) + '  (' + cnt[t] + ' maç)' + (ours[t] ? '  • bizim takım' : '') + '</option>').join('') + '</select></div></div>' +
-    '<div class="lbl" style="margin:10px 0 6px">MAÇLAR  ' + D.sel.length + ' / ' + D.ms.length + '</div><div class="chips">' + D.ms.map(x => { const s = x.d.home.name === AN.opp ? 'ev' : 'dep';
+  let h = '<div class="card"><div class="row"><div><label class="f" for="anOpp">RAKİP TAKIM</label><select class="in" id="anOpp">' + teams.map(t => '<option value="' + esc(t) + '"' + (t === AN.opp ? ' selected' : '') + '>' + esc(tn(t)) + '  (' + cnt[t] + ' maç)' + (ours[t] ? '  • bizim takım' : '') + '</option>').join('') + '</select></div></div>' +
+    '<div class="lbl" style="margin:10px 0 6px">MAÇLAR  ' + D.sel.length + ' / ' + D.ms.length + '</div><div class="chips">' + D.ms.map(x => { const s = tKey(x.d.home.name) === AN.opp ? 'ev' : 'dep';
       return '<label class="chip mch' + (AN.off[x.m.id] ? '' : ' on') + '"><input type="checkbox" data-anm="' + x.m.id + '"' + (AN.off[x.m.id] ? '' : ' checked') + '> <b>' + esc(fdate(x.m.match_date).slice(0, 5)) + '</b> ' + esc(x.m.title) + ' <a class="lnk" style="margin:0" href="#mac/' + x.m.id + '/klip/' + s + '">klipler ›</a></label>'; }).join('') + '</div>' +
     '<div class="mut" style="margin-top:8px">Rakibin başka takımlarla oynadığı maçları da analiz etmek için o maçı (.dvw + video) ekleyip hiçbir oyuncuya izin vermeden bırakabilirsin; sadece yönetici ve antrenörler görür.</div></div>';
   if (!D.sel.length) { $('anb').innerHTML = h + '<div class="card empty">Maç seç.</div>'; return; }
@@ -1865,14 +2027,15 @@ function renderRakip() {
 /* ---------- maç kartları ---------- */
 function matchCard(m, o) {
   o = o || {};
-  const sc = (m.score || '').split(/[–-]/).map(x => parseInt(x, 10)), ok = sc.length === 2 && !isNaN(sc[0]) && !isNaN(sc[1]), win = ok && sc[0] > sc[1];
+  const sc = (m.score || '').split(/[–-]/).map(x => parseInt(x, 10)), ok = sc.length === 2 && !isNaN(sc[0]) && !isNaN(sc[1]), win = ok && sc[0] > sc[1], rk = isRakip(m);
   const sets = (m.sets || '').split(/\s+/).filter(x => /^\d+-\d+$/.test(x));
   const yt = m.youtube_id ? encodeURIComponent(m.youtube_id) : '';
   return '<div class="mc2" data-go="#mac/' + m.id + '/klip"><div class="th' + (yt ? '' : ' nov') + '"' + (yt ? ' style="background-image:url(https://i.ytimg.com/vi/' + yt + '/mqdefault.jpg)"' : '') + '>' +
     '<span class="dt">' + esc(fdate(m.match_date)) + '</span>' + (yt ? '<span class="pl" aria-hidden="true">▶</span>' : '<span class="nv">video yok</span>') +
-    (ok ? '<span class="rs ' + (win ? 'w' : 'l') + '">' + sc[0] + '–' + sc[1] + '</span>' : '') + '</div>' +
+    (isNew(m) ? '<span class="nw">YENİ</span>' : '') +
+    (ok ? '<span class="rs ' + (rk ? 'n' : win ? 'w' : 'l') + '">' + sc[0] + '–' + sc[1] + '</span>' : '') + '</div>' +
     '<div class="bd"><div class="tt">' + esc(m.title) + '</div>' +
-    (sets.length ? '<div class="ss">' + sets.map(s => { const q = s.split('-').map(Number); return '<span class="' + (q[0] > q[1] ? 'w' : 'l') + '">' + q[0] + '-' + q[1] + '</span>'; }).join('') + '</div>' : '') +
+    (sets.length ? '<div class="ss">' + sets.map(s => { const q = s.split('-').map(Number); return '<span class="' + (rk ? '' : q[0] > q[1] ? 'w' : 'l') + '">' + q[0] + '-' + q[1] + '</span>'; }).join('') + '</div>' : '') +
     (o.foot || '') + '</div></div>';
 }
 async function fillSets(ms) {
@@ -1897,6 +2060,7 @@ const IC = {
   prof: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.4-6.2 8-6.2s7 2 8 6.2"/>',
   an: '<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
   act: '<path d="M2 12h4l3-7 5 14 3-7h5"/>',
+  tm: '<path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   grp: '<circle cx="9" cy="9" r="3.3"/><circle cx="17" cy="10" r="2.6"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M15 15.4c2.6-.4 5.2.9 6 4.6"/>',
   pl: '<circle cx="10" cy="8" r="4"/><path d="M3 21c.8-4 3.6-6 7-6 1.4 0 2.6.3 3.6.9M17 15v6M14 18h6"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -1906,7 +2070,8 @@ const IC = {
 };
 const ic = k => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>';
 function navItems() {
-  const it = [['home', '#', isCoach() ? 'Maçlar' : 'Maçlarım'], ['odev', '#odev', isCoach() ? 'Ödevler' : 'Ödevlerim']];
+  const it = [['home', '#', isCoach() ? 'Maçlar' : 'Maçlarım'], ['tm', '#takimlar', 'Takımlar']];
+  it.push(['odev', '#odev', isCoach() ? 'Ödevler' : 'Ödevlerim']);
   if (isCoach()) { it.push(['an', '#analiz', 'Analiz']); if (isAdmin()) it.push(['pl', '#oyuncular', 'Oyuncular']); it.push(['grp', '#gruplar', 'Gruplar'], ['act', '#aktivite', 'Aktivite']); }
   else it.push(['prof', '#profil', 'Profilim']);
   return it;
@@ -1917,14 +2082,14 @@ function badge(k) {
   return '';
 }
 function shell(active, body) {
-  const it = navItems(), bot = isCoach() ? ['home', 'odev', 'an', 'act'] : ['home', 'odev', 'prof'];
-  const SHORT = { home: 'Maçlar', odev: 'Ödevler', an: 'Analiz', act: 'Aktivite', prof: 'Profil' };
+  const it = navItems(), bot = isCoach() ? ['home', 'odev', 'an', 'act'] : ['home', 'tm', 'odev', 'prof'];
+  const SHORT = { tm: 'Takımlar', home: 'Maçlar', odev: 'Ödevler', an: 'Analiz', act: 'Aktivite', prof: 'Profil' };
   app.innerHTML = '<div class="top"><div class="brand" data-act="home"><i></i>TVF MAÇ VİDEO</div><div class="nav">' +
     it.map(x => '<a href="' + x[1] + '" class="' + (active === x[0] ? 'on' : '') + '">' + x[2] + badge(x[0]) + '</a>').join('') + '</div>' +
     '<div class="who"><span class="nm"><b>' + esc(ME.p.full_name || ME.user.email) + '</b></span>' + (isAdmin() ? '<span class="role">YÖNETİCİ</span>' : isCoach() ? '<span class="role">ANTRENÖR</span>' : '') +
     '<button class="btn sm ghost dk" data-act="mypw">Şifre</button><button class="btn sm ghost dk" data-act="logout">Çıkış</button></div></div><div class="wrap" id="main">' + body + '</div>' +
     '<nav class="bn">' + bot.map(k => { const x = it.find(y => y[0] === k); return '<a href="' + x[1] + '" class="' + (active === k ? 'on' : '') + '">' + ic(k) + '<span>' + SHORT[k] + '</span>' + badge(k) + '</a>'; }).join('') +
-    '<button data-act="menu" class="' + (['grp', 'pl', 'act'].indexOf(active) >= 0 && bot.indexOf(active) < 0 ? 'on' : '') + '">' + ic('menu') + '<span>Menü</span>' + (isAdmin() && pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</button></nav>';
+    '<button data-act="menu" class="' + (['tm', 'grp', 'pl', 'act'].indexOf(active) >= 0 && bot.indexOf(active) < 0 ? 'on' : '') + '">' + ic('menu') + '<span>Menü</span>' + (isAdmin() && pendingCount ? '<span class="badge">' + pendingCount + '</span>' : '') + '</button></nav>';
   renderBk();
 }
 const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -1933,7 +2098,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); DEFER 
 function openMenu() {
   closeDlg();
   const items = [];
-  if (isCoach()) { items.push(['#gruplar', 'Gruplar', 'grp']); if (isAdmin()) items.push(['#oyuncular', 'Oyuncular' + (pendingCount ? '  (' + pendingCount + ' onay bekliyor)' : ''), 'pl']); items.push(['#aktivite', 'Aktivite', 'act']); }
+  if (isCoach()) { items.push(['#takimlar', 'Takımlar', 'tm'], ['#gruplar', 'Gruplar', 'grp']); if (isAdmin()) items.push(['#oyuncular', 'Oyuncular' + (pendingCount ? '  (' + pendingCount + ' onay bekliyor)' : ''), 'pl']); items.push(['#aktivite', 'Aktivite', 'act']); }
   else items.push(['#profil', 'Profilim', 'prof']);
   const d = document.createElement('div'); d.id = 'dlg'; d.className = 'sheetbg';
   d.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><div class="shw"><b>' + esc(ME.p.full_name || ME.user.email) + '</b>' + (isAdmin() ? ' <span class="role">YÖNETİCİ</span>' : isCoach() ? ' <span class="role">ANTRENÖR</span>' : '') + '</div>' +
@@ -2001,7 +2166,7 @@ document.addEventListener('click', async e => {
   const a = t.closest('[data-act]');
   if (a) {
     const act = a.getAttribute('data-act');
-    if (act === 'logout') { closeDlg(); stopTracking(); stopClip(); history.replaceState(null, '', location.pathname); [MC, RC, PD].forEach(o => { for (const k in o) delete o[k]; }); idbClear(); ODEV_N = 0; BASKET = []; if ($('bkbar')) $('bkbar').remove(); await sb.auth.signOut(); return; }
+    if (act === 'logout') { closeDlg(); stopTracking(); stopClip(); history.replaceState(null, '', location.pathname); [MC, RC, PD].forEach(o => { for (const k in o) delete o[k]; }); idbClear(); SEEN = null; ODEV_N = 0; BASKET = []; if ($('bkbar')) $('bkbar').remove(); await sb.auth.signOut(); return; }
     if (act === 'menu') { openMenu(); return; }
     if (act === 'install') { installApp(); return; }
     if (act === 'share') { shareClip(); return; }
@@ -2043,6 +2208,7 @@ document.addEventListener('click', async e => {
       return;
     }
     const mid = $('tb') && $('tb').dataset.mid, M = mid && MC[mid];
+    if (act === 'repdvw' && M) { $('fDvw2').click(); return; }
     if (act === 'saveyt' && M) {
       const y = ytId($('aYt').value); if (y === undefined) { toast('YouTube linki anlaşılamadı'); return; }
       const { error } = await sb.from('matches').update({ youtube_id: y || null }).eq('id', mid);
@@ -2062,8 +2228,10 @@ document.addEventListener('click', async e => {
     return;
   }
   const hf = t.closest('[data-hf]'); if (hf) { HF = hf.getAttribute('data-hf'); viewHome(); return; }
+  const tf = t.closest('[data-tf]'); if (tf) { TF = tf.getAttribute('data-tf'); route(); return; }
+  const trk = t.closest('[data-trk]'); if (trk) { AN.opp = trk.getAttribute('data-trk'); AN.g = TF && TF !== '-' ? TF : ''; location.hash = '#analiz/rakip'; return; }
   const ang = t.closest('[data-ang]'); if (ang) { AN.g = ang.getAttribute('data-ang'); viewAnaliz(AN.tab); return; }
-  if (t.closest('[data-anall]') || t.closest('[data-annone]')) { const on = !!t.closest('[data-anall]'); (AN.P || []).forEach(x => { if (on) delete AN.off[x.m.id]; else AN.off[x.m.id] = true; }); viewAnaliz(AN.tab); return; }
+  if (t.closest('[data-anall]') || t.closest('[data-annone]')) { const on = !!t.closest('[data-anall]'); (AN.P || []).filter(x => AN.tab === 'rakip' || !isRakip(x.m)).forEach(x => { if (on) delete AN.off[x.m.id]; else AN.off[x.m.id] = true; }); viewAnaliz(AN.tab); return; }
   const anph = t.closest('[data-anph]'); if (anph) { AN.ph = anph.getAttribute('data-anph'); renderRakip(); return; }
   const anq = t.closest('[data-anq]'); if (anq) { AN.q = anq.getAttribute('data-anq'); renderRakip(); return; }
   const paz = t.closest('[data-paz]'); if (paz) { PROF.az = paz.getAttribute('data-paz'); renderProfile(); return; }
@@ -2110,15 +2278,26 @@ document.addEventListener('click', async e => {
   }
   const it = t.closest('.it'); if (it) playClip(+it.getAttribute('data-i'));
 });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'tQ') { const q = norm(t.value); document.querySelectorAll('.tcard').forEach(c => { c.style.display = !q || c.getAttribute('data-tq').indexOf(q) >= 0 ? '' : 'none'; }); }
+});
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'fDvw' && t.files[0]) { pickDvw(t.files[0]); t.value = ''; return; }
+  if (t.id === 'fDvw2' && t.files[0]) { const f = t.files[0], id = $('tb') && $('tb').dataset.mid; t.value = ''; if (id && MC[id]) replaceDvw(MC[id], f); return; }
   if (t.id === 'nTeam' && NEW) { NEW.team = t.value; return; }
   if (t.id === 'oG') { fillMembers(t.value); return; }
   if (t.name === 'oW') { $('oP').style.display = t.value === 'sel' ? '' : 'none'; return; }
   if (t.id === 'anOpp') { AN.opp = t.value; renderRakip(); return; }
   if (t.hasAttribute('data-anm')) { const id = t.getAttribute('data-anm'); if (t.checked) delete AN.off[id]; else AN.off[id] = true; if (AN.tab === 'rakip') renderRakip(); else viewAnaliz(AN.tab); return; }
   const mid = $('tb') && $('tb').dataset.mid, M = mid && MC[mid];
+  if (t.id === 'aTeam' && M) {
+    const patch = teamPatch(M.d, t.value);
+    const { error } = await sb.from('matches').update(patch).eq('id', mid);
+    if (error) { toast('Kaydedilemedi: ' + errTR(error)); return; }
+    delete MC[mid]; toast(t.value ? 'Bizim takım: ' + t.value : 'Rakip maçı olarak kaydedildi'); route(); return;
+  }
   if (t.id === 'aGroup' && M) {
     const v = t.value || null;
     const { error } = await sb.from('matches').update({ group_id: v }).eq('id', mid);
